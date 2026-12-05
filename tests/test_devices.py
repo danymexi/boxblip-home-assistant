@@ -163,6 +163,59 @@ async def test_details_appear_only_once_known(
     )
 
 
+async def test_store_account_entity(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """Two accounts at one store: each parcel's device says which one; others get none."""
+    mock_parcels(
+        aioclient_mock,
+        make_body(
+            [
+                make_parcel("c1", account="Amazon · Casa"),
+                make_parcel("u1", account="Amazon · Ufficio"),
+                make_parcel("h1"),
+            ]
+        ),
+    )
+    await setup_entry(hass, mock_config_entry)
+    devices = _parcel_devices(hass)
+    assert "sensor.boxblip_name_c1_account" in _entity_ids(hass, devices["Name c1"])
+    assert "sensor.boxblip_name_h1_account" not in _entity_ids(hass, devices["Name h1"])
+    casa = hass.states.get("sensor.boxblip_name_c1_account")
+    assert casa.state == "Amazon · Casa"
+    assert casa.attributes["friendly_name"] == "Name c1 Store account"
+    assert hass.states.get("sensor.boxblip_name_u1_account").state == (
+        "Amazon · Ufficio"
+    )
+    entry = er.async_get(hass).async_get("sensor.boxblip_name_c1_account")
+    assert entry.unique_id == f"{ENTRY}_parcel_c1-account"
+    assert entry.entity_category is None
+    # The status sensor keeps its attribute, as before.
+    assert hass.states.get("sensor.boxblip_name_c1").attributes["account"] == (
+        "Amazon · Casa"
+    )
+
+    # The account appears later (the app sent it after the first read): so does the
+    # entity. It goes away (the second account was removed): the entity stays empty.
+    mock_parcels(
+        aioclient_mock,
+        make_body(
+            [
+                make_parcel("c1"),
+                make_parcel("u1", account="Amazon · Ufficio"),
+                make_parcel("h1", account="Amazon · Casa"),
+            ]
+        ),
+        etag='"v2"',
+    )
+    await _poll(hass, freezer)
+    assert hass.states.get("sensor.boxblip_name_h1_account").state == "Amazon · Casa"
+    assert hass.states.get("sensor.boxblip_name_c1_account").state == "unknown"
+
+
 async def test_device_follows_the_parcel(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,

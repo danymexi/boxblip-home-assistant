@@ -49,7 +49,7 @@ To update, replace the folder with the one from the new release and restart.
 
 ## Setup
 
-1. In the BoxBlip app open **Import › Home Assistant** and tap **Connect Home Assistant**. Copy the code (it starts
+1. In the BoxBlip app open **Stores and email › Home Assistant** and tap **Connect Home Assistant**. Copy the code (it starts
    with `bbha_`). It is shown only once; you can also scan it as a QR code from another device.
 2. In Home Assistant go to **Settings › Devices & services › Add integration** and search for **BoxBlip**.
 3. Paste the code. Leave *Server address* as it is unless you run your own BoxBlip server.
@@ -102,6 +102,7 @@ tracking page (*Visit*):
 | Last update | `sensor.boxblip_shoes_last_update` | Time of the last tracking event. |
 | Last event | `sensor.boxblip_shoes_last_event` | Text of the last tracking event. |
 | Last place | `sensor.boxblip_shoes_location` | Where the last tracking event happened. |
+| Store account | `sensor.boxblip_shoes_account` | The store account the parcel came from, for example `Amazon · Casa` (see "Several accounts at one store"). |
 | Carrier (diagnostic) | `sensor.boxblip_shoes_carrier` | The carrier's name. |
 | Tracking number (diagnostic) | `sensor.boxblip_shoes_tracking_number` | The tracking number (attribute `tracking_url`). |
 
@@ -118,6 +119,8 @@ one of them imported carries the account as the app names it, for example `Amazo
 (the store and the name you gave the account in the app; rename it there and Home Assistant follows at the next
 update). It is in:
 
+- the parcel's **Store account** entity (`sensor.boxblip_shoes_account`), on its device page next to the carrier
+  and the last event;
 - the `account` attribute of the parcel's status sensor (`sensor.boxblip_shoes`) and of the
   `boxblip_parcel_updated` event;
 - the `by_account` attribute of the On the way counter, for example `{"Amazon · Casa": 2, "Amazon · Ufficio": 1}`;
@@ -126,7 +129,9 @@ update). It is in:
 
 `account` is `null` for parcels you added by hand or from an e-mail, for shared parcels and for stores with a single
 account in the app. The app sends the account names only while Home Assistant is connected; it needs an up-to-date
-BoxBlip app and server (with older ones the attribute just stays empty).
+BoxBlip app and server (with older ones the attribute just stays empty). If every parcel's `account` is `null`
+although you have two accounts at one store, check in the app that both accounts are on the same phone and that the
+parcels' rows show the account's name there: the phone that reads the accounts is the one that tells Home Assistant.
 
 Lifecycle:
 
@@ -353,7 +358,7 @@ entities:
 ## Disconnecting
 
 1. In Home Assistant: **Settings › Devices & services › BoxBlip › ⋮ › Delete**.
-2. In the app: **Import › Home Assistant › Disconnect Home Assistant**. The code stops working immediately.
+2. In the app: **Stores and email › Home Assistant › Disconnect Home Assistant**. The code stops working immediately.
 
 **Delete my data** in the app also disconnects Home Assistant. If you only do step 2, Home Assistant asks for a new
 code; if you only do step 1, the code keeps working until you disconnect it in the app.
@@ -431,7 +436,7 @@ copia la cartella `custom_components/boxblip` in `<config>/custom_components/` e
 
 ### Configurazione
 
-1. Nell'app BoxBlip apri **Importazione › Home Assistant** e tocca **Collega Home Assistant**. Copia il codice
+1. Nell'app BoxBlip apri **Negozi ed email › Home Assistant** e tocca **Collega Home Assistant**. Copia il codice
    (inizia con `bbha_`): viene mostrato una sola volta, ma puoi anche leggerlo come QR da un altro dispositivo.
 2. In Home Assistant vai in **Impostazioni › Dispositivi e servizi › Aggiungi integrazione** e cerca **BoxBlip**.
 3. Incolla il codice. Lascia l'indirizzo del server com'è, a meno che tu non usi un tuo server.
@@ -452,14 +457,18 @@ lista dei dispositivi, la pagina di ogni dispositivo e la dashboard automatica d
   Calendario di Home Assistant); **Ultima lettura** (diagnostica).
 - **Un dispositivo per pacco**, con il nome del pacco, il corriere come produttore e il link alla pagina di
   tracciamento (*Visita*): lo **stato** (con il nome del pacco, tradotto nell'interfaccia e con tutti i dettagli come
-  attributi), **Consegna entro**, **Ultimo aggiornamento**, **Ultimo evento**, **Ultimo luogo** e, tra la
-  diagnostica, **Corriere** e **Numero di tracciamento**. Un'entità di dettaglio nasce solo quando BoxBlip ha quel
+  attributi), **Consegna entro**, **Ultimo aggiornamento**, **Ultimo evento**, **Ultimo luogo**, **Account del
+  negozio** (solo per i pacchi che ne hanno uno) e, tra la diagnostica, **Corriere** e **Numero di tracciamento**. Un'entità di dettaglio nasce solo quando BoxBlip ha quel
   dato per il pacco.
 - **Più account dello stesso negozio**: se nell'app hai più account dello stesso negozio (per esempio due account
-  Amazon in casa), ogni pacco importato da uno di loro ha l'attributo `account` con il nome che l'app gli dà, per
+  Amazon in casa), ogni pacco importato da uno di loro ha l'entità **Account del negozio**
+  (`sensor.boxblip_scarpe_account`) e l'attributo `account` con il nome che l'app gli dà, per
   esempio `Amazon · Casa` o `Amazon · Ufficio` (anche nell'evento `boxblip_parcel_updated`), e il contatore **In
   arrivo** ha l'attributo `by_account` con i pacchi in viaggio per account. `account` è vuoto per i pacchi aggiunti a
-  mano o da email, per quelli condivisi e per i negozi con un solo account. Serve l'app BoxBlip aggiornata.
+  mano o da email, per quelli condivisi e per i negozi con un solo account. Serve l'app BoxBlip aggiornata. Se
+  `account` è vuoto per tutti i pacchi anche se hai due account dello stesso negozio, controlla nell'app che i due
+  account siano sullo stesso telefono e che le righe dei pacchi mostrino il nome dell'account: è il telefono che
+  legge gli account a dirlo a Home Assistant.
   Una scheda con i pacchi di un solo account:
   `{% for e in integration_entities('boxblip') | select('match', 'sensor\\.') if state_attr(e, 'account') == 'Amazon · Casa' %}`
   (vedi l'esempio completo in inglese, "Parcels of one store account").
@@ -510,7 +519,7 @@ avviene subito. Ogni chiamata è firmata e verificata; senza indirizzo pubblico 
 ### Scollegare
 
 1. In Home Assistant: **Impostazioni › Dispositivi e servizi › BoxBlip › ⋮ › Elimina**.
-2. Nell'app: **Importazione › Home Assistant › Scollega Home Assistant**: il codice smette subito di funzionare.
+2. Nell'app: **Negozi ed email › Home Assistant › Scollega Home Assistant**: il codice smette subito di funzionare.
 
 Anche **Cancella i miei dati** nell'app scollega Home Assistant.
 

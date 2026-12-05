@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- Several accounts at one store: each parcel that has a store account gets a **Store account** entity
+  (`sensor.<parcel>_account`, for example `Amazon · Casa`), shown on its device page, so two accounts at the same
+  store can be told apart without opening the attributes. Parcels without an account get no new entity; existing
+  entities, ids and the `account` attribute are unchanged.
+- Setup and README: the BoxBlip app's section is now called **Stores and email** (Italian: **Negozi ed email**),
+  no longer *Import*; the instructions for getting the code say so.
+- README: what to check when every parcel's account stays empty.
+
 ## 0.3.0
 
 - Several accounts at one store: each parcel imported from one of them has an `account` attribute (for example

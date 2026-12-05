@@ -19,7 +19,7 @@
           "token": "Code"
         },
         "data_description": {
-          "token": "In the BoxBlip app open Import, then Home Assistant, and tap Generate a new code."
+          "token": "In the BoxBlip app open Stores and email, then Home Assistant, and tap Generate a new code."
         },
         "description": "BoxBlip no longer accepts the saved code. Paste a new one from the app.",
         "title": "Reconnect BoxBlip"
@@ -30,7 +30,7 @@
           "url": "Server address"
         },
         "data_description": {
-          "token": "The code from the BoxBlip app (Import, then Home Assistant).",
+          "token": "The code from the BoxBlip app (Stores and email, then Home Assistant).",
           "url": "Leave the default unless you run your own BoxBlip server."
         },
         "title": "Update BoxBlip"
@@ -41,7 +41,7 @@
           "url": "Server address"
         },
         "data_description": {
-          "token": "In the BoxBlip app open Import, then Home Assistant, tap Connect Home Assistant and copy the code. It is shown only once.",
+          "token": "In the BoxBlip app open Stores and email, then Home Assistant, tap Connect Home Assistant and copy the code. It is shown only once.",
           "url": "Leave the default unless you run your own BoxBlip server."
         },
         "description": "Show your parcels from BoxBlip in Home Assistant. The code only lets Home Assistant read your parcels.",
@@ -61,6 +61,9 @@
       }
     },
     "sensor": {
+      "account": {
+        "name": "Store account"
+      },
       "carrier": {
         "name": "Carrier"
       },

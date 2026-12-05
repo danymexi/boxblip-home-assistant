@@ -19,7 +19,7 @@
           "token": "Codice"
         },
         "data_description": {
-          "token": "Nell'app BoxBlip apri Importazione, poi Home Assistant, e tocca Genera un nuovo codice."
+          "token": "Nell'app BoxBlip apri Negozi ed email, poi Home Assistant, e tocca Genera un nuovo codice."
         },
         "description": "BoxBlip non accetta più il codice salvato. Incolla un nuovo codice dall'app.",
         "title": "Ricollega BoxBlip"
@@ -30,7 +30,7 @@
           "url": "Indirizzo del server"
         },
         "data_description": {
-          "token": "Il codice dell'app BoxBlip (Importazione, poi Home Assistant).",
+          "token": "Il codice dell'app BoxBlip (Negozi ed email, poi Home Assistant).",
           "url": "Lascia il valore predefinito, a meno che tu non usi un tuo server BoxBlip."
         },
         "title": "Aggiorna BoxBlip"
@@ -41,7 +41,7 @@
           "url": "Indirizzo del server"
         },
         "data_description": {
-          "token": "Nell'app BoxBlip apri Importazione, poi Home Assistant, tocca Collega Home Assistant e copia il codice. Viene mostrato una sola volta.",
+          "token": "Nell'app BoxBlip apri Negozi ed email, poi Home Assistant, tocca Collega Home Assistant e copia il codice. Viene mostrato una sola volta.",
           "url": "Lascia il valore predefinito, a meno che tu non usi un tuo server BoxBlip."
         },
         "description": "Vedi i tuoi pacchi di BoxBlip in Home Assistant. Il codice permette a Home Assistant solo di leggere i pacchi.",
@@ -61,6 +61,9 @@
       }
     },
     "sensor": {
+      "account": {
+        "name": "Account del negozio"
+      },
       "carrier": {
         "name": "Corriere"
       },

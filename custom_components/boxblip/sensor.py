@@ -3,7 +3,8 @@
 Account device: the counts (on the way also per store account), the next expected
 delivery and when BoxBlip was last read.
 Each parcel's device: its status plus, once the server has them, its expected
-delivery, last update, last event, last place, carrier and tracking number.
+delivery, last update, last event, last place, store account, carrier and
+tracking number.
 """
 
 from __future__ import annotations
@@ -157,6 +158,15 @@ PARCEL_SENSORS: tuple[BoxBlipParcelSensorDescription, ...] = (
         translation_key="location",
         value_fn=lambda p: _truncate(p.last_event_location),
         exists_fn=lambda p: p.last_event_location is not None,
+    ),
+    # The store account the parcel came from ("Amazon · Casa"), only for parcels
+    # that have one: with two accounts at one store it is what tells them apart
+    # on the parcel's device page, in lists and in automations.
+    BoxBlipParcelSensorDescription(
+        key="account",
+        translation_key="account",
+        value_fn=lambda p: _truncate(p.account),
+        exists_fn=lambda p: p.account is not None,
     ),
     BoxBlipParcelSensorDescription(
         key="carrier",
