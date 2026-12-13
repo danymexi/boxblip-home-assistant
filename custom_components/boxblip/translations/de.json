@@ -1,0 +1,256 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Dieser BoxBlip-Code ist bereits eingerichtet.",
+      "reauth_successful": "Der neue Code funktioniert. BoxBlip ist wieder verbunden.",
+      "reconfigure_successful": "BoxBlip wurde aktualisiert."
+    },
+    "error": {
+      "cannot_connect": "Der BoxBlip-Server ist nicht erreichbar. Prüfe die Adresse und deine Internetverbindung.",
+      "invalid_auth": "Der Code wurde nicht akzeptiert. Vielleicht wurde er widerrufen: Erstelle in der App einen neuen.",
+      "invalid_token_format": "Das sieht nicht nach einem BoxBlip-Code aus. Er beginnt mit bbha_.",
+      "invalid_url": "Gib eine https-Adresse ein (einfaches http funktioniert nur für einen Server auf diesem Gerät).",
+      "server_disabled": "Der Zugriff für Home Assistant ist auf dem Server gerade abgeschaltet. Versuche es später erneut.",
+      "unknown": "Unerwarteter Fehler."
+    },
+    "step": {
+      "reauth_confirm": {
+        "data": {
+          "token": "Code"
+        },
+        "data_description": {
+          "token": "Öffne in der BoxBlip-App Shops und E-Mails, dann Home Assistant, und tippe auf Neuen Code erstellen."
+        },
+        "description": "BoxBlip akzeptiert den gespeicherten Code nicht mehr. Füge einen neuen aus der App ein.",
+        "title": "BoxBlip erneut verbinden"
+      },
+      "reconfigure": {
+        "data": {
+          "token": "Code",
+          "url": "Serveradresse"
+        },
+        "data_description": {
+          "token": "Der Code aus der BoxBlip-App (Shops und E-Mails, dann Home Assistant).",
+          "url": "Lass die Vorgabe stehen, außer du betreibst einen eigenen BoxBlip-Server."
+        },
+        "title": "BoxBlip aktualisieren"
+      },
+      "user": {
+        "data": {
+          "token": "Code",
+          "url": "Serveradresse"
+        },
+        "data_description": {
+          "token": "Öffne in der BoxBlip-App Shops und E-Mails, dann Home Assistant, tippe auf Home Assistant verbinden und kopiere den Code. Er wird nur einmal angezeigt.",
+          "url": "Lass die Vorgabe stehen, außer du betreibst einen eigenen BoxBlip-Server."
+        },
+        "description": "Zeige deine Pakete aus BoxBlip in Home Assistant. Mit dem Code kann Home Assistant deine Pakete nur lesen.",
+        "title": "BoxBlip verbinden"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "delivery_today": {
+        "name": "Zustellung heute"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Zustellungen"
+      }
+    },
+    "sensor": {
+      "account": {
+        "name": "Shop-Konto"
+      },
+      "carrier": {
+        "name": "Versanddienst"
+      },
+      "delivered_today": {
+        "name": "Heute zugestellt",
+        "unit_of_measurement": "Pakete"
+      },
+      "expected_delivery": {
+        "name": "Erwartet bis",
+        "state_attributes": {
+          "has_time": {
+            "name": "Zeitfenster"
+          },
+          "window_end": {
+            "name": "Ende des Zeitfensters"
+          },
+          "window_start": {
+            "name": "Beginn des Zeitfensters"
+          }
+        }
+      },
+      "last_event": {
+        "name": "Letztes Ereignis"
+      },
+      "last_read": {
+        "name": "Zuletzt gelesen"
+      },
+      "last_update": {
+        "name": "Letzte Aktualisierung"
+      },
+      "location": {
+        "name": "Letzter Ort"
+      },
+      "next_delivery": {
+        "name": "Nächste Zustellung",
+        "state_attributes": {
+          "parcels": {
+            "name": "Pakete"
+          }
+        }
+      },
+      "on_the_way": {
+        "name": "Unterwegs",
+        "unit_of_measurement": "Pakete"
+      },
+      "out_for_delivery": {
+        "name": "In Zustellung",
+        "unit_of_measurement": "Pakete"
+      },
+      "parcel": {
+        "name": "Paket",
+        "state": {
+          "available_for_pickup": "Abholbereit",
+          "delivered": "Zugestellt",
+          "exception": "Problem",
+          "expired": "Abgelaufen",
+          "in_transit": "Unterwegs",
+          "info_received": "Sendung angekündigt",
+          "out_for_delivery": "In Zustellung",
+          "pending": "Ausstehend",
+          "returned": "Zurückgesendet"
+        },
+        "state_attributes": {
+          "added_at": {
+            "name": "Hinzugefügt"
+          },
+          "carrier": {
+            "name": "Versanddienst"
+          },
+          "carrier_code": {
+            "name": "Kürzel des Versanddienstes"
+          },
+          "delivered_at": {
+            "name": "Zugestellt am"
+          },
+          "display_name": {
+            "name": "Anzeigename"
+          },
+          "eta_end": {
+            "name": "Erwartet bis"
+          },
+          "eta_start": {
+            "name": "Erwartet ab"
+          },
+          "last_event": {
+            "name": "Letztes Ereignis"
+          },
+          "last_event_location": {
+            "name": "Ort des letzten Ereignisses"
+          },
+          "last_event_time": {
+            "name": "Zeit des letzten Ereignisses"
+          },
+          "name": {
+            "name": "Name"
+          },
+          "outgoing": {
+            "name": "Ausgehend"
+          },
+          "pickup_until": {
+            "name": "Abholen bis"
+          },
+          "shared": {
+            "name": "Geteilt"
+          },
+          "status_text": {
+            "name": "Statustext"
+          },
+          "tracking_number": {
+            "name": "Sendungsnummer"
+          },
+          "tracking_url": {
+            "name": "Sendungsverfolgung"
+          }
+        }
+      },
+      "pickup_until": {
+        "name": "Abholen bis"
+      },
+      "problems": {
+        "name": "Probleme",
+        "unit_of_measurement": "Pakete"
+      },
+      "to_pick_up": {
+        "name": "Abzuholen",
+        "unit_of_measurement": "Pakete"
+      },
+      "tracking_number": {
+        "name": "Sendungsnummer",
+        "state_attributes": {
+          "tracking_url": {
+            "name": "Sendungsverfolgung"
+          }
+        }
+      }
+    },
+    "todo": {
+      "to_pick_up": {
+        "name": "Abzuholen"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "BoxBlip hat den Code abgelehnt. Verbinde dich mit einem neuen Code aus der App erneut."
+    },
+    "cannot_connect": {
+      "message": "Der BoxBlip-Server ist nicht erreichbar: {error}"
+    },
+    "entry_not_found": {
+      "message": "Kein BoxBlip-Eintrag mit der ID {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "Der BoxBlip-Eintrag {title} ist nicht geladen."
+    },
+    "rate_limited": {
+      "message": "Der BoxBlip-Server bittet um weniger Anfragen. Neuer Versuch später."
+    },
+    "server_disabled": {
+      "message": "Der Zugriff für Home Assistant ist auf dem BoxBlip-Server gerade abgeschaltet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "delivered_days": "Zugestellte Pakete behalten (Tage)",
+          "push": "Sofortige Aktualisierungen"
+        },
+        "data_description": {
+          "delivered_days": "Zugestellte, zurückgesendete und abgelaufene Pakete bleiben so viele Tage, dann werden ihre Sensoren entfernt. Bei 0 werden sie sofort entfernt.",
+          "push": "Der BoxBlip-Server meldet Home Assistant jede Statusänderung. Dafür braucht Home Assistant eine öffentliche https-Adresse (oder Home Assistant Cloud); ohne sie fragt BoxBlip alle 5 Minuten ab."
+        },
+        "title": "BoxBlip-Optionen"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "description": "Ruft deine Pakete jetzt von BoxBlip ab, statt auf die nächste Abfrage zu warten.",
+      "fields": {
+        "config_entry_id": {
+          "description": "Nur dieses BoxBlip-Konto aktualisieren. Leer lassen, um alle zu aktualisieren.",
+          "name": "Konto"
+        }
+      },
+      "name": "Aktualisieren"
+    }
+  }
+}

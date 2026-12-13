@@ -1,0 +1,76 @@
+blueprint:
+  name: "BoxBlip: light on while a delivery is expected"
+  description: >-
+    Turns a light on when a parcel is expected today and off again once
+    nothing more is expected, or at the time you set. Meant for a porch or
+    house-number light, so the courier finds the door.
+  domain: automation
+  author: BoxBlip
+  source_url: https://github.com/danymexi/boxblip-home-assistant/blob/main/blueprints/automation/boxblip/courier_light.yaml
+  homeassistant:
+    min_version: 2026.3.0
+  input:
+    delivery_today:
+      name: Delivery today
+      description: The BoxBlip "Delivery today" sensor.
+      default: binary_sensor.boxblip_delivery_today
+      selector:
+        entity:
+          filter:
+            - integration: boxblip
+              domain: binary_sensor
+    lights:
+      name: Lights
+      selector:
+        target:
+          entity:
+            - domain:
+                - light
+                - switch
+    only_when_dark:
+      name: Only after sunset
+      default: true
+      selector:
+        boolean:
+    off_at:
+      name: Turn off at
+      description: Couriers rarely come later than this.
+      default: "21:00:00"
+      selector:
+        time:
+
+mode: restart
+
+triggers:
+  - trigger: state
+    entity_id: !input delivery_today
+    to:
+      - "on"
+      - "off"
+  - trigger: sun
+    event: sunset
+  - trigger: sun
+    event: sunrise
+  - trigger: time
+    at: !input off_at
+    id: off_time
+
+variables:
+  sensor: !input delivery_today
+  only_when_dark: !input only_when_dark
+  off_at: !input off_at
+
+actions:
+  - if:
+      - condition: template
+        value_template: >-
+          {{ trigger.id != 'off_time'
+             and is_state(sensor, 'on')
+             and now().strftime('%H:%M:%S') < off_at
+             and (not only_when_dark or is_state('sun.sun', 'below_horizon')) }}
+    then:
+      - action: homeassistant.turn_on
+        target: !input lights
+    else:
+      - action: homeassistant.turn_off
+        target: !input lights

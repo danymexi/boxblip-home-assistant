@@ -1,0 +1,91 @@
+blueprint:
+  name: "BoxBlip: remind me of parcels to pick up"
+  description: >-
+    Once a day, at the time you choose, sends a notification if a parcel is
+    waiting at a pickup point and its last day is near. Parcels without a
+    known last day can be included too.
+  domain: automation
+  author: BoxBlip
+  source_url: https://github.com/danymexi/boxblip-home-assistant/blob/main/blueprints/automation/boxblip/pickup_reminder.yaml
+  homeassistant:
+    min_version: 2026.3.0
+  input:
+    notify_action:
+      name: Notification action
+      description: For example notify.mobile_app_my_phone.
+      default: notify.notify
+      selector:
+        text:
+    at:
+      name: Time
+      default: "18:00:00"
+      selector:
+        time:
+    days_before:
+      name: Days before the last day
+      description: 0 reminds only on the last day, 1 also the day before.
+      default: 1
+      selector:
+        number:
+          min: 0
+          max: 14
+          mode: box
+    include_without_date:
+      name: Also parcels without a known last day
+      default: false
+      selector:
+        boolean:
+    title:
+      name: Title
+      default: BoxBlip
+      selector:
+        text:
+    message:
+      name: Message
+      description: >-
+        A template. Available: parcels (a list of texts such as
+        "Shoes (18/12)"), count.
+      default: "{{ parcels | join(', ') }}"
+      selector:
+        template:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input at
+
+variables:
+  notify_action: !input notify_action
+  days_before: !input days_before
+  include_without_date: !input include_without_date
+  parcels: >-
+    {% set ns = namespace(items=[]) %}
+    {% for entity_id in integration_entities('boxblip') %}
+      {% if entity_id.startswith('sensor.')
+            and is_state(entity_id, 'available_for_pickup')
+            and not state_attr(entity_id, 'outgoing') %}
+        {% set last = state_attr(entity_id, 'pickup_until') %}
+        {% set name = state_attr(entity_id, 'display_name') %}
+        {% if last %}
+          {% set day = as_datetime(last | string).date() %}
+          {% if (day - now().date()).days <= days_before | int %}
+            {% set ns.items = ns.items + [name ~ ' (' ~ day.strftime('%d/%m') ~ ')'] %}
+          {% endif %}
+        {% elif include_without_date %}
+          {% set ns.items = ns.items + [name] %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.items }}
+  count: "{{ parcels | count }}"
+
+conditions:
+  - condition: template
+    value_template: "{{ count | int > 0 }}"
+
+actions:
+  - action: "{{ notify_action }}"
+    data:
+      title: !input title
+      message: !input message

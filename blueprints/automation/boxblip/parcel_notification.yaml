@@ -1,0 +1,122 @@
+blueprint:
+  name: "BoxBlip: notify when a parcel changes status"
+  description: >-
+    Sends a notification when one of your BoxBlip parcels reaches a status you
+    choose: out for delivery, ready for pickup, delivered, a problem.
+    The text is in the language of your Home Assistant.
+    On the Home Assistant mobile app a tap on the notification opens the
+    carrier's tracking page.
+  domain: automation
+  author: BoxBlip
+  source_url: https://github.com/danymexi/boxblip-home-assistant/blob/main/blueprints/automation/boxblip/parcel_notification.yaml
+  homeassistant:
+    min_version: 2026.3.0
+  input:
+    notify_action:
+      name: Notification action
+      description: >-
+        The action that sends the notification, for example
+        notify.mobile_app_my_phone. notify.notify sends to the default target.
+      default: notify.notify
+      selector:
+        text:
+    statuses:
+      name: Statuses
+      description: Notify when a parcel reaches one of these.
+      default:
+        - out_for_delivery
+        - available_for_pickup
+        - delivered
+        - exception
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Info received
+              value: info_received
+            - label: In transit
+              value: in_transit
+            - label: Out for delivery
+              value: out_for_delivery
+            - label: Ready for pickup
+              value: available_for_pickup
+            - label: Delivered
+              value: delivered
+            - label: Problem
+              value: exception
+            - label: Returned
+              value: returned
+    direction:
+      name: Parcels
+      default: incoming
+      selector:
+        select:
+          options:
+            - label: Incoming parcels
+              value: incoming
+            - label: Outgoing parcels
+              value: outgoing
+            - label: All parcels
+              value: all
+    title:
+      name: Title
+      default: BoxBlip
+      selector:
+        text:
+    message:
+      name: Message
+      description: >-
+        A template. Available: name, status (text in your language), carrier,
+        place, account, tracking_number, url, new_status, old_status.
+      default: "{{ name }}: {{ status }}{% if place %} · {{ place }}{% endif %}"
+      selector:
+        template:
+    extra_actions:
+      name: More actions
+      description: Optional. Run after the notification, with the same variables.
+      default: []
+      selector:
+        action:
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: event
+    event_type: boxblip_parcel_updated
+
+variables:
+  notify_action: !input notify_action
+  statuses: !input statuses
+  direction: !input direction
+  parcel_id: "{{ trigger.event.data.parcel_id }}"
+  name: "{{ trigger.event.data.display_name }}"
+  status: "{{ trigger.event.data.status_text or trigger.event.data.new_status }}"
+  new_status: "{{ trigger.event.data.new_status }}"
+  old_status: "{{ trigger.event.data.old_status }}"
+  carrier: "{{ trigger.event.data.carrier or '' }}"
+  place: "{{ (trigger.event.data.last_event or {}).get('location') or '' }}"
+  account: "{{ trigger.event.data.account or '' }}"
+  tracking_number: "{{ trigger.event.data.tracking_number or '' }}"
+  url: "{{ trigger.event.data.tracking_url or '' }}"
+  outgoing: "{{ trigger.event.data.outgoing }}"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ new_status in statuses
+         and (direction == 'all'
+              or (direction == 'outgoing') == (outgoing | bool)) }}
+
+actions:
+  - action: "{{ notify_action }}"
+    data:
+      title: !input title
+      message: !input message
+      data: >-
+        {{ {'tag': 'boxblip-' ~ parcel_id, 'url': url, 'clickAction': url}
+           if notify_action.startswith('notify.mobile_app_') and url
+           else {'tag': 'boxblip-' ~ parcel_id}
+           if notify_action.startswith('notify.mobile_app_')
+           else {} }}
+  - sequence: !input extra_actions

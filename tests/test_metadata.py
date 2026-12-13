@@ -111,7 +111,7 @@ def test_strings_equal_en() -> None:
     assert _load("strings.json") == _load("translations/en.json")
 
 
-@pytest.mark.parametrize("language", ["it"])
+@pytest.mark.parametrize("language", ["it", "de", "fr", "es"])
 def test_translations_complete(language: str) -> None:
     """Every translation has exactly the English keys and placeholders."""
     english = _load("strings.json")

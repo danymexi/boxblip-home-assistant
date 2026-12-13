@@ -61,6 +61,9 @@
           "returned": "mdi:keyboard-return"
         }
       },
+      "pickup_until": {
+        "default": "mdi:calendar-alert"
+      },
       "problems": {
         "default": "mdi:alert-circle-outline"
       },
@@ -69,6 +72,11 @@
       },
       "tracking_number": {
         "default": "mdi:barcode"
+      }
+    },
+    "todo": {
+      "to_pick_up": {
+        "default": "mdi:store-marker-outline"
       }
     }
   },

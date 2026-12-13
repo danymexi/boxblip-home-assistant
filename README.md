@@ -1,8 +1,22 @@
 # BoxBlip for Home Assistant
 
-A custom integration that shows your [BoxBlip](https://boxblip.daniele-messi.com) parcels in Home Assistant: one device
-per parcel with its status and details, a few counters, a delivery calendar, a "delivery today" sensor for
-automations, an event every time a parcel changes status and a ready-made dashboard.
+[![Release](https://img.shields.io/github/v/release/danymexi/boxblip-home-assistant)](https://github.com/danymexi/boxblip-home-assistant/releases/latest)
+[![HACS](https://img.shields.io/badge/HACS-default-41BDF5)](https://hacs.xyz)
+[![Validate](https://github.com/danymexi/boxblip-home-assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/danymexi/boxblip-home-assistant/actions/workflows/validate.yml)
+
+A custom integration that shows your [BoxBlip](https://boxblip.daniele-messi.com) parcels in Home Assistant.
+
+<p>
+  <img src="docs/images/card-light.png" alt="The BoxBlip card, light theme" width="360">
+  <img src="docs/images/card-dark.png" alt="The BoxBlip card, dark theme" width="360">
+</p>
+
+- **A card for your dashboard**: every parcel with its progress, the expected day and what to pick up. No setup.
+- **One device per parcel** with its status, expected delivery, last event and place, plus counters for the home.
+- **A delivery calendar** and a **to-do list** of the parcels waiting at a pickup point, with their last day.
+- **Automations without YAML**: four blueprints (phone notification, speaker announcement, porch light, pickup
+  reminder), an event on every status change and a "delivery today" sensor.
+- In English, Italian, German, French and Spanish.
 
 Home Assistant can only **read** your parcels. It cannot add, change or delete anything.
 
@@ -86,11 +100,13 @@ the device list, each device page and Home Assistant's automatic dashboard group
 | Problems | `sensor.boxblip_problems` | Parcels with a delivery problem. |
 | Delivery today | `binary_sensor.boxblip_delivery_today` | On when an incoming parcel is out for delivery, or its expected delivery window ends today (Home Assistant time zone). Outgoing parcels are ignored. |
 | Next delivery | `sensor.boxblip_next_delivery` | Date the next incoming parcel is expected by; attribute `parcels` lists which ones. |
+| To pick up (list) | `todo.boxblip_to_pick_up` | To-do list of the incoming parcels waiting at a pickup point or locker, due on their last day when the carrier said it. Shows up in Home Assistant's To-do lists. Read-only: a parcel leaves the list when it is collected. |
 | Deliveries | `calendar.boxblip_deliveries` | Calendar with the expected delivery window of every incoming parcel: a timed event when the carrier gives a time slot, all-day events otherwise. Shows up in Home Assistant's Calendar. |
 | Last read (diagnostic) | `sensor.boxblip_last_read` | When the BoxBlip server last answered. |
 
 The ids of the counters and of "Delivery today" follow your Home Assistant language (for example
-`sensor.boxblip_in_arrivo` in Italian); the next three are the same in every language.
+`sensor.boxblip_in_arrivo` in Italian); the list, the next delivery, the calendar and the last read are the same in
+every language.
 
 **One device per parcel**, named like the parcel, with the carrier as manufacturer and a link to the carrier's
 tracking page (*Visit*):
@@ -99,6 +115,7 @@ tracking page (*Visit*):
 |---|---|---|
 | Status | `sensor.boxblip_shoes` | The parcel's status (an enum sensor, translated in the UI): `pending`, `info_received`, `in_transit`, `out_for_delivery`, `available_for_pickup`, `delivered`, `exception`, `returned`, `expired`. Its name is the parcel's name. |
 | Expected by | `sensor.boxblip_shoes_expected_delivery` | Last day of the expected delivery window (attributes `window_start`, `window_end`, `has_time`). |
+| Pick up by | `sensor.boxblip_shoes_pickup_until` | Last day to collect the parcel at the pickup point, when the carrier said it. Empty again once the parcel is collected. |
 | Last update | `sensor.boxblip_shoes_last_update` | Time of the last tracking event. |
 | Last event | `sensor.boxblip_shoes_last_event` | Text of the last tracking event. |
 | Last place | `sensor.boxblip_shoes_location` | Where the last tracking event happened. |
@@ -109,8 +126,8 @@ tracking page (*Visit*):
 A detail entity is created only once BoxBlip has that detail for the parcel (a parcel with no estimate yet has no
 "Expected by" until one arrives). The status sensor keeps all details as attributes too: `name`, `display_name`,
 `status_text` (localised), `carrier`, `carrier_code`, `tracking_number`, `last_event`, `last_event_time`,
-`last_event_location`, `eta_start`, `eta_end`, `tracking_url`, `outgoing`, `shared`, `account`, `added_at`,
-`delivered_at`.
+`last_event_location`, `eta_start`, `eta_end`, `tracking_url`, `outgoing`, `shared`, `account`, `pickup_until`,
+`added_at`, `delivered_at`.
 
 ### Several accounts at one store
 
@@ -146,6 +163,28 @@ Upgrading from 0.1 (everything on one device): the parcel sensors keep their ent
 parcel's device; the new entities are added next to them. Nothing is renamed or duplicated, so automations keep
 working. Only the shown name changes, from "BoxBlip Shoes" to "Shoes".
 
+## The BoxBlip card
+
+The integration brings its own card: nothing to install and nothing to configure. Edit a dashboard, **Add card**,
+search for **BoxBlip**. It lists your parcels, the ones that need you first (out for delivery, to pick up, problems),
+each with a progress bar, the carrier, the last place and the expected day or the last day for pickup. A tap on a
+row opens the parcel's details. It follows your theme, light or dark, and your language.
+
+```yaml
+type: custom:boxblip-card
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `title` | `Parcels` (in your language) | The heading. `""` hides it. |
+| `filter` | `all` | `all`, `incoming` or `outgoing`. |
+| `show_delivered` | `true` | Also list delivered, returned and expired parcels (for the days set in the integration options). |
+| `max` | none | Show at most this many parcels; the rest is counted in a last line. |
+| `account` | none | Only the parcels of one store account, for example `Amazon · Casa`. |
+
+All options are in the card's visual editor. The card does not appear in the list? Reload the browser page once
+after installing or updating the integration.
+
 ## Dashboard
 
 [`dashboards/boxblip.yaml`](dashboards/boxblip.yaml) is a ready-made dashboard (sections view, built-in cards only).
@@ -176,6 +215,7 @@ Fired on the Home Assistant bus when a parcel's status changes, with this data:
 | `tracking_url` | carrier page or `null` |
 | `outgoing` | `false` |
 | `account` | `Amazon · Casa` or `null` (see "Several accounts at one store") |
+| `pickup_until` | `2026-12-18` or `null`: the last day at the pickup point, when the carrier said it |
 
 Rules:
 
@@ -184,6 +224,22 @@ Rules:
 - Archived parcels and parcels that leave the list fire nothing.
 - Changes are detected when Home Assistant reads the list (every 5 minutes, or right away with push). If a parcel goes
   through two statuses between two reads, only the last one is reported.
+
+## Blueprints
+
+Four ready automations. Tap a button, Home Assistant imports the blueprint, you pick your phone, speaker or light
+and save. Texts come from BoxBlip in your Home Assistant language.
+
+| Blueprint | What it does | |
+|---|---|---|
+| Notify when a parcel changes status | A notification for the statuses you choose (out for delivery, ready for pickup, delivered, problem). On the Home Assistant app a tap opens the carrier's tracking page. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdanymexi%2Fboxblip-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboxblip%2Fparcel_notification.yaml) |
+| Announce a parcel on a speaker | Says it out loud on any `media_player` with any text-to-speech entity, only between the hours you set. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdanymexi%2Fboxblip-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboxblip%2Fparcel_announcement.yaml) |
+| Light on while a delivery is expected | Turns a porch light on when a parcel is expected today and off when nothing more is expected or at a set time. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdanymexi%2Fboxblip-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboxblip%2Fcourier_light.yaml) |
+| Remind me of parcels to pick up | Once a day, a notification when a parcel's last day at the pickup point is near. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fdanymexi%2Fboxblip-home-assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fboxblip%2Fpickup_reminder.yaml) |
+
+Without the buttons: **Settings › Automations & scenes › Blueprints › Import blueprint** and paste the address of a
+file in [`blueprints/automation/boxblip`](blueprints/automation/boxblip). The message of each blueprint is a
+template you can change; the variables it offers are listed next to the field.
 
 ## Action: `boxblip.refresh`
 
@@ -210,6 +266,9 @@ BoxBlip server, which calls it when a status changes; Home Assistant then reads 
 The integration is declared as `cloud_polling` because polling is always on and push is only an accelerator.
 
 ## Examples
+
+The [blueprints](#blueprints) cover the common cases without YAML. The examples below are for when you want to
+write your own.
 
 ### Announcements on Alexa, Google Nest and HomePod
 
@@ -370,14 +429,23 @@ code; if you only do step 1, the code keeps working until you disconnect it in t
   generate a new one if in doubt.
 - What Home Assistant receives: for each parcel in transit or delivered in the last days, its name, tracking number,
   carrier, status, last tracking event (text, time, place), expected delivery window and carrier tracking link and,
-  with several accounts at one store, the name of the account the parcel came from. Never addresses, pickup or
+  with several accounts at one store, the name of the account the parcel came from; for a parcel waiting at a
+  pickup point, its last day there when the carrier said it. Never addresses, where a parcel waits, pickup or
   delivery codes, or other data from connected stores.
 - Home Assistant reads the list every 5 minutes (and on push, when enabled). The server only answers "nothing
   changed" when that is the case.
 - Diagnostics downloads hide the code, webhook id, parcel names, tracking numbers, event texts and places, links and
   account names.
 
+## Other platforms
+
+The code from the app is a plain read-only key for a small HTTP interface, so anything that can make a web request
+can read your parcels: Node-RED, n8n, Homey, openHAB, a script. [docs/API.md](docs/API.md) describes it.
+
 ## Troubleshooting
+
+- **The BoxBlip card is not in the card list**: reload the browser page (on the mobile app: Settings › Companion
+  app › Debugging › Reset frontend cache), then look again.
 
 - **"The code was not accepted"**: the code was revoked or mistyped. Generate a new one in the app.
 - **Entities unavailable**: the server is unreachable, or Home Assistant access is switched off on the server. The
@@ -407,9 +475,11 @@ Licensed under the [MIT License](LICENSE).
 
 ## Italiano
 
-Integrazione personalizzata che mostra i tuoi pacchi di BoxBlip in Home Assistant: un dispositivo per ogni pacco con
-stato e dettagli, alcuni contatori, un calendario delle consegne, un sensore "consegna oggi" per le automazioni, un
-evento ogni volta che un pacco cambia stato e una dashboard pronta.
+Integrazione personalizzata che mostra i tuoi pacchi di BoxBlip in Home Assistant: una scheda per la plancia con
+l'avanzamento di ogni pacco, un dispositivo per ogni pacco con stato e dettagli, alcuni contatori, un calendario
+delle consegne, la lista dei pacchi da ritirare con l'ultimo giorno utile, quattro automazioni pronte (blueprint),
+un sensore "consegna oggi", un evento ogni volta che un pacco cambia stato e una dashboard pronta. In italiano,
+inglese, tedesco, francese e spagnolo.
 Home Assistant può solo **leggere** i pacchi: non può aggiungere, modificare o cancellare nulla.
 
 Guida passo passo sul sito: <https://boxblip.daniele-messi.com/it/home-assistant/>
@@ -454,10 +524,13 @@ lista dei dispositivi, la pagina di ogni dispositivo e la dashboard automatica d
   **Problemi**; **Consegna oggi** (`binary_sensor`, acceso se un pacco in arrivo è in consegna o la sua finestra di
   consegna finisce oggi); **Prossima consegna** (`sensor.boxblip_next_delivery`); il calendario **Consegne**
   (`calendar.boxblip_deliveries`, con la finestra di consegna prevista di ogni pacco in arrivo, visibile nel
-  Calendario di Home Assistant); **Ultima lettura** (diagnostica).
+  Calendario di Home Assistant); la lista **Da ritirare** (`todo.boxblip_to_pick_up`, i pacchi in arrivo fermi a un
+  punto di ritiro o locker, con scadenza all'ultimo giorno utile quando il corriere lo dice; sola lettura, un pacco
+  esce dalla lista quando viene ritirato); **Ultima lettura** (diagnostica).
 - **Un dispositivo per pacco**, con il nome del pacco, il corriere come produttore e il link alla pagina di
   tracciamento (*Visita*): lo **stato** (con il nome del pacco, tradotto nell'interfaccia e con tutti i dettagli come
-  attributi), **Consegna entro**, **Ultimo aggiornamento**, **Ultimo evento**, **Ultimo luogo**, **Account del
+  attributi), **Consegna entro**, **Ritirare entro** (l'ultimo giorno al punto di ritiro, quando il corriere lo
+  dice), **Ultimo aggiornamento**, **Ultimo evento**, **Ultimo luogo**, **Account del
   negozio** (solo per i pacchi che ne hanno uno) e, tra la diagnostica, **Corriere** e **Numero di tracciamento**. Un'entità di dettaglio nasce solo quando BoxBlip ha quel
   dato per il pacco.
 - **Più account dello stesso negozio**: se nell'app hai più account dello stesso negozio (per esempio due account
@@ -477,6 +550,29 @@ lista dei dispositivi, la pagina di ogni dispositivo e la dashboard automatica d
 - Aggiornando dalla 0.1 (tutto su un solo dispositivo) i sensori dei pacchi tengono il loro `entity_id` e passano
   sul dispositivo del pacco: niente doppioni, le automazioni continuano a funzionare. Cambia solo il nome mostrato,
   da "BoxBlip Scarpe" a "Scarpe".
+
+### La scheda BoxBlip
+
+L'integrazione porta la sua scheda: non c'è niente da installare. Modifica una plancia, **Aggiungi scheda**, cerca
+**BoxBlip**. Elenca i pacchi, prima quelli che ti riguardano subito (in consegna, da ritirare, problemi), ognuno con
+la barra di avanzamento, il corriere, l'ultimo luogo e il giorno previsto o l'ultimo giorno per il ritiro. Toccando
+una riga si aprono i dettagli del pacco. Segue il tema, chiaro o scuro, e la lingua.
+
+```yaml
+type: custom:boxblip-card
+```
+
+Opzioni (tutte anche nell'editor visuale): `title` (il titolo; `""` lo nasconde), `filter` (`all`, `incoming`,
+`outgoing`), `show_delivered` (mostra anche i consegnati, predefinito `true`), `max` (quanti pacchi al massimo),
+`account` (solo i pacchi di un account del negozio). Se la scheda non compare nell'elenco, ricarica una volta la
+pagina del browser dopo aver installato o aggiornato l'integrazione.
+
+### Automazioni pronte (blueprint)
+
+Quattro automazioni da importare con un tocco dalla sezione inglese [Blueprints](#blueprints): notifica quando un
+pacco cambia stato, annuncio su un altoparlante, luce accesa mentre è attesa una consegna, promemoria dei pacchi da
+ritirare. Dopo l'importazione scegli il telefono, l'altoparlante o la luce e salvi. I testi arrivano da BoxBlip
+nella lingua di Home Assistant; il messaggio è un modello che puoi cambiare.
 
 ### Dashboard
 
@@ -528,6 +624,7 @@ Anche **Cancella i miei dati** nell'app scollega Home Assistant.
 Il codice permette solo di leggere i pacchi. Home Assistant riceve nome, numero di tracciamento, corriere, stato,
 ultimo evento (testo, ora, luogo), finestra di consegna prevista e link del corriere dei pacchi in viaggio o
 consegnati negli ultimi giorni e, con più account dello stesso negozio, il nome dell'account da cui viene il pacco;
-mai indirizzi, codici di ritiro o di consegna, né altri dati dei negozi collegati. La lettura avviene ogni 5 minuti.
+per un pacco fermo a un punto di ritiro, l'ultimo giorno utile quando il corriere lo dice. Mai indirizzi, il luogo
+in cui il pacco aspetta, codici di ritiro o di consegna, né altri dati dei negozi collegati. La lettura avviene ogni 5 minuti.
 I file di diagnostica nascondono codice, nomi, numeri di tracciamento, testi e luoghi degli eventi, link e nomi degli
 account.

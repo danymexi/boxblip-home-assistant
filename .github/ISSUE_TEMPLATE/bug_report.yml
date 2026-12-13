@@ -1,0 +1,38 @@
+name: Problem
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected and what you got instead.
+    validations:
+      required: true
+  - type: input
+    id: integration
+    attributes:
+      label: BoxBlip integration version
+      placeholder: "0.5.0"
+    validations:
+      required: true
+  - type: input
+    id: homeassistant
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.1"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Settings › Devices & services › BoxBlip › three dots › Download diagnostics, then drag the file here.
+        Parcel names, tracking numbers and the code are already removed from it.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log lines
+      description: Settings › System › Logs, search for boxblip. Remove anything personal first.
+      render: text

@@ -163,6 +163,9 @@
           "outgoing": {
             "name": "Outgoing"
           },
+          "pickup_until": {
+            "name": "Pick up by"
+          },
           "shared": {
             "name": "Shared"
           },
@@ -176,6 +179,9 @@
             "name": "Tracking page"
           }
         }
+      },
+      "pickup_until": {
+        "name": "Pick up by"
       },
       "problems": {
         "name": "Problems",
@@ -192,6 +198,11 @@
             "name": "Tracking page"
           }
         }
+      }
+    },
+    "todo": {
+      "to_pick_up": {
+        "name": "To pick up"
       }
     }
   },

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from email.utils import parsedate_to_datetime
 from http import HTTPStatus
 from typing import Any
@@ -55,6 +55,16 @@ def _str(value: Any) -> str | None:
 
 def _dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
+
+
+def _date(value: Any) -> date | None:
+    """A calendar day from "YYYY-MM-DD" (anything after the day is ignored)."""
+    if not isinstance(value, str):
+        return None
+    try:
+        return date.fromisoformat(value[:10])
+    except ValueError:
+        return None
 
 
 def _dt(value: Any) -> datetime | None:
@@ -123,6 +133,9 @@ class Parcel:
     # None for parcels added by hand, from an e-mail or shared, for stores with one
     # account in the app, and from servers that do not send it.
     account: str | None = None
+    # The last day to collect a parcel waiting at a pickup point, when the carrier
+    # said it. None otherwise, and from servers that do not send it.
+    pickup_until: date | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Parcel | None:
@@ -163,6 +176,7 @@ class Parcel:
             archived=data.get("archived") is True,
             shared=data.get("shared") is True,
             account=_str(data.get("account")),
+            pickup_until=_date(data.get("pickup_until")),
         )
 
 

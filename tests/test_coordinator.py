@@ -271,6 +271,8 @@ async def test_events_on_status_change(
         "outgoing": False,
         # A server that does not send the account (or a parcel without one).
         "account": None,
+        # Only for a parcel at a pickup point whose last day the carrier said.
+        "pickup_until": None,
     }
     assert by_id["p3"]["old_status"] is None
     assert by_id["p3"]["new_status"] == "info_received"

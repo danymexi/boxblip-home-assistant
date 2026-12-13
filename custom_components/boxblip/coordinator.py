@@ -169,4 +169,5 @@ class BoxBlipCoordinator(DataUpdateCoordinator[BoxBlipData]):
             "tracking_url": parcel.tracking_url,
             "outgoing": parcel.outgoing,
             "account": parcel.account,
+            "pickup_until": raw.get("pickup_until"),
         }

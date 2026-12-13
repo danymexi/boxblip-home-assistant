@@ -1,0 +1,91 @@
+blueprint:
+  name: "BoxBlip: announce a parcel on a speaker"
+  description: >-
+    Says it out loud when one of your BoxBlip parcels is out for delivery (or
+    reaches another status you choose), on any speaker Home Assistant shows as
+    a media player, with any text-to-speech entity. Stays silent outside the
+    hours you set.
+  domain: automation
+  author: BoxBlip
+  source_url: https://github.com/danymexi/boxblip-home-assistant/blob/main/blueprints/automation/boxblip/parcel_announcement.yaml
+  homeassistant:
+    min_version: 2026.3.0
+  input:
+    tts_entity:
+      name: Text-to-speech
+      selector:
+        entity:
+          filter:
+            - domain: tts
+    speakers:
+      name: Speakers
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: media_player
+    statuses:
+      name: Statuses
+      default:
+        - out_for_delivery
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Out for delivery
+              value: out_for_delivery
+            - label: Ready for pickup
+              value: available_for_pickup
+            - label: Delivered
+              value: delivered
+            - label: Problem
+              value: exception
+    message:
+      name: Message
+      description: >-
+        A template. Available: name, status (text in your language), carrier,
+        place.
+      default: "{{ name }}: {{ status }}"
+      selector:
+        template:
+    not_before:
+      name: Not before
+      default: "08:00:00"
+      selector:
+        time:
+    not_after:
+      name: Not after
+      default: "21:00:00"
+      selector:
+        time:
+
+mode: queued
+max: 10
+
+triggers:
+  - trigger: event
+    event_type: boxblip_parcel_updated
+
+variables:
+  statuses: !input statuses
+  name: "{{ trigger.event.data.display_name }}"
+  status: "{{ trigger.event.data.status_text or trigger.event.data.new_status }}"
+  carrier: "{{ trigger.event.data.carrier or '' }}"
+  place: "{{ (trigger.event.data.last_event or {}).get('location') or '' }}"
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.event.data.new_status in statuses
+         and not trigger.event.data.outgoing }}
+  - condition: time
+    after: !input not_before
+    before: !input not_after
+
+actions:
+  - action: tts.speak
+    target:
+      entity_id: !input tts_entity
+    data:
+      media_player_entity_id: !input speakers
+      message: !input message

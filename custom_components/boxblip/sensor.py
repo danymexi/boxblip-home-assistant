@@ -159,6 +159,15 @@ PARCEL_SENSORS: tuple[BoxBlipParcelSensorDescription, ...] = (
         value_fn=lambda p: _truncate(p.last_event_location),
         exists_fn=lambda p: p.last_event_location is not None,
     ),
+    # The last day to collect a parcel waiting at a pickup point, when the carrier
+    # said it. The entity stays once created and is empty when there is no deadline.
+    BoxBlipParcelSensorDescription(
+        key="pickup_until",
+        translation_key="pickup_until",
+        device_class=SensorDeviceClass.DATE,
+        value_fn=lambda p: p.pickup_until,
+        exists_fn=lambda p: p.pickup_until is not None,
+    ),
     # The store account the parcel came from ("Amazon · Casa"), only for parcels
     # that have one: with two accounts at one store it is what tells them apart
     # on the parcel's device page, in lists and in automations.
@@ -354,6 +363,7 @@ class BoxBlipParcelStatusSensor(BoxBlipParcelEntity, SensorEntity):
             "outgoing": parcel.outgoing,
             "shared": parcel.shared,
             "account": parcel.account,
+            "pickup_until": parcel.pickup_until,
             "added_at": parcel.added_at,
             "delivered_at": parcel.delivered_at,
         }

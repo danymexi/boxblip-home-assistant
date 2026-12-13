@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0
+
+- **The BoxBlip card** (`custom:boxblip-card`): your parcels on a dashboard with a progress bar, the carrier, the
+  last place and the expected day, the ones that need you first. It comes with the integration (nothing to install),
+  has a visual editor and follows your theme and language. Reload the browser page once after updating.
+- **To pick up** to-do list (`todo.boxblip_to_pick_up`): the incoming parcels waiting at a pickup point, due on
+  their last day. Read-only.
+- **Pick up by**: a date sensor on the parcel's device (`sensor.<parcel>_pickup_until`), the `pickup_until`
+  attribute of the status sensor and the same field in the `boxblip_parcel_updated` event, for a parcel at a pickup
+  point whose last day the carrier said. Needs an up-to-date BoxBlip server; without it the list has no due dates.
+- **Four blueprints**, importable with one tap from the README: notify when a parcel changes status, announce a
+  parcel on a speaker, light on while a delivery is expected, remind me of parcels to pick up.
+- German, French and Spanish translations.
+- `docs/API.md`: the read-only interface behind the code, for other platforms and scripts.
+- Existing entities, ids and automations are unchanged.
+
 ## 0.4.0
 
 - Several accounts at one store: each parcel that has a store account gets a **Store account** entity
