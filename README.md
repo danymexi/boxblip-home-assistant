@@ -185,6 +185,16 @@ type: custom:boxblip-card
 All options are in the card's visual editor. The card does not appear in the list? Reload the browser page once
 after installing or updating the integration.
 
+### With Mushroom
+
+If your dashboards use [Mushroom](https://github.com/piitaya/lovelace-mushroom),
+[`dashboards/mushroom.yaml`](dashboards/mushroom.yaml) lists the parcels on the way as Mushroom cards, one per
+parcel, with the status, the carrier and the last place. It needs Mushroom and
+[auto-entities](https://github.com/thomasloven/lovelace-auto-entities), both from HACS: add a **Manual** card and
+paste the file's content.
+
+<img src="docs/images/mushroom.png" alt="BoxBlip parcels as Mushroom cards" width="420">
+
 ## Dashboard
 
 [`dashboards/boxblip.yaml`](dashboards/boxblip.yaml) is a ready-made dashboard (sections view, built-in cards only).
@@ -566,6 +576,10 @@ Opzioni (tutte anche nell'editor visuale): `title` (il titolo; `""` lo nasconde)
 `outgoing`), `show_delivered` (mostra anche i consegnati, predefinito `true`), `max` (quanti pacchi al massimo),
 `account` (solo i pacchi di un account del negozio). Se la scheda non compare nell'elenco, ricarica una volta la
 pagina del browser dopo aver installato o aggiornato l'integrazione.
+
+Se usi già [Mushroom](https://github.com/piitaya/lovelace-mushroom), [`dashboards/mushroom.yaml`](dashboards/mushroom.yaml)
+mostra i pacchi in viaggio come schede Mushroom (servono Mushroom e auto-entities, entrambi da HACS): aggiungi una
+scheda **Manuale** e incolla il contenuto del file.
 
 ### Automazioni pronte (blueprint)
 

@@ -1,0 +1,43 @@
+# BoxBlip parcels with Mushroom and auto-entities (both from HACS).
+# Add a Manual card to a dashboard and paste this. The built-in alternative that needs
+# nothing else is the BoxBlip card: type: custom:boxblip-card
+type: custom:auto-entities
+card:
+  type: vertical-stack
+  title: Parcels
+card_param: cards
+filter:
+  include:
+    - integration: boxblip
+      domain: sensor
+      attributes:
+        display_name: "*"
+      options:
+        type: custom:mushroom-template-card
+        entity: this.entity_id
+        primary: "{{ state_attr(entity, 'display_name') }}"
+        secondary: >-
+          {{ [state_translated(entity), state_attr(entity, 'carrier'),
+              state_attr(entity, 'last_event_location')] | select | join(' · ') }}
+        icon: >-
+          {{ {'out_for_delivery': 'mdi:truck-delivery-outline',
+              'available_for_pickup': 'mdi:store-marker-outline',
+              'delivered': 'mdi:package-variant-closed-check',
+              'exception': 'mdi:package-variant-closed-remove',
+              'in_transit': 'mdi:truck-fast-outline'}.get(states(entity),
+              'mdi:package-variant-closed') }}
+        color: >-
+          {{ {'out_for_delivery': 'blue', 'available_for_pickup': 'amber',
+              'delivered': 'green', 'exception': 'red'}.get(states(entity), 'grey') }}
+        badge_icon: "{{ 'mdi:arrow-top-right' if state_attr(entity, 'outgoing') }}"
+        badge_color: grey
+        tap_action:
+          action: more-info
+  exclude:
+    - state: delivered
+    - state: returned
+    - state: expired
+sort:
+  method: attribute
+  attribute: eta_end
+show_empty: false

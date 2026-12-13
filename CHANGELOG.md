@@ -13,6 +13,8 @@
 - **Four blueprints**, importable with one tap from the README: notify when a parcel changes status, announce a
   parcel on a speaker, light on while a delivery is expected, remind me of parcels to pick up.
 - German, French and Spanish translations.
+- `dashboards/mushroom.yaml`: the parcels on the way as Mushroom cards, for dashboards that use Mushroom and
+  auto-entities.
 - `docs/API.md`: the read-only interface behind the code, for other platforms and scripts.
 - Existing entities, ids and automations are unchanged.
 
