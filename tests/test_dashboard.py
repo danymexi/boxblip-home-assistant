@@ -189,7 +189,7 @@ async def test_no_parcels(
     assert groups == [""] * len(GROUP_TITLES)
 
 
-def test_mushroom_example() -> None:
+async def test_mushroom_example(hass: HomeAssistant) -> None:
     """The Mushroom variant is valid YAML, lists BoxBlip sensors and is one card."""
     path = DASHBOARD.parent / "mushroom.yaml"
     card = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -198,4 +198,4 @@ def test_mushroom_example() -> None:
     assert include["integration"] == "boxblip"
     assert include["options"]["type"] == "custom:mushroom-template-card"
     for key in ("primary", "secondary", "icon", "color"):
-        Template(include["options"][key]).ensure_valid()
+        Template(include["options"][key], hass).ensure_valid()
