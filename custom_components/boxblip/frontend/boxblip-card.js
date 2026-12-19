@@ -9,9 +9,10 @@
  *   account: Amazon · Casa  # optional: only the parcels of one store account
  *
  * It lists the parcels of the BoxBlip integration from their status sensors, so it
- * needs no configuration. A tap on a row opens that parcel's details.
+ * needs no configuration. A tap on a row shows that parcel's details and history below it
+ * (the parcel card's, which comes with the integration); another tap closes them.
  */
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 
 const STEPS = ["info_received", "in_transit", "out_for_delivery", "delivered"];
 const STEP_OF = {
@@ -166,6 +167,7 @@ const STYLE = `
     border: 0; background: none; width: 100%; text-align: start; font: inherit;
     color: inherit; box-sizing: border-box; }
   .row:hover { background: color-mix(in srgb, var(--primary-text-color) 4%, transparent); }
+  .detail { padding: 4px 16px 14px; }
   .row:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
   .badge { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
     color: var(--bb-color); background: color-mix(in srgb, var(--bb-color) 16%, transparent); }
@@ -271,6 +273,7 @@ class BoxBlipCard extends HTMLElement {
   set hass(hass) {
     this._hass = hass;
     this._render();
+    if (this._detail) this._detail.hass = hass;
   }
 
   getCardSize() {
@@ -326,6 +329,7 @@ class BoxBlipCard extends HTMLElement {
       language,
       new Date().toDateString(),
       this._config,
+      this._open,
       parcels.map((p) => [
         p.entityId,
         p.status,
@@ -371,7 +375,10 @@ class BoxBlipCard extends HTMLElement {
     if (head.childElementCount) card.append(head);
 
     const max = this._config.max ? Number(this._config.max) : parcels.length;
-    for (const parcel of parcels.slice(0, max)) card.append(this._row(parcel, t, language));
+    for (const parcel of parcels.slice(0, max)) {
+      card.append(this._row(parcel, t, language));
+      if (parcel.entityId === this._open) card.append(this._details(parcel));
+    }
     if (!parcels.length) card.append(el("div", "empty", t.empty));
     if (parcels.length > max) {
       card.append(el("div", "more", t.more.replace("{n}", String(parcels.length - max))));
@@ -379,12 +386,33 @@ class BoxBlipCard extends HTMLElement {
     root.append(card);
   }
 
+  // The parcel card in its embedded form: shipment details, the carrier's page and the history.
+  _details(parcel) {
+    const box = el("div", "detail");
+    if (!this._detail || this._detailOf !== parcel.entityId) {
+      this._detail = document.createElement("boxblip-parcel-card");
+      this._detail.setConfig({ entity: parcel.entityId, embedded: true, show_delivered: true });
+      this._detailOf = parcel.entityId;
+    }
+    this._detail.hass = this._hass;
+    box.append(this._detail);
+    return box;
+  }
+
   _row(parcel, t, language) {
     const { a, status, entityId } = parcel;
     const row = el("button", FINISHED.has(status) ? "row done" : "row");
     row.type = "button";
     row.style.setProperty("--bb-color", colorOf(status));
+    const inline = Boolean(customElements.get("boxblip-parcel-card"));
+    if (inline) row.setAttribute("aria-expanded", String(this._open === entityId));
     row.addEventListener("click", () => {
+      if (inline) {
+        this._open = this._open === entityId ? null : entityId;
+        this._render();
+        return;
+      }
+      // Without the parcel card (an old browser cache): Home Assistant's own dialog.
       this.dispatchEvent(
         new CustomEvent("hass-more-info", {
           detail: { entityId },

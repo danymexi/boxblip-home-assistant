@@ -170,7 +170,8 @@ working. Only the shown name changes, from "BoxBlip Shoes" to "Shoes".
 The integration brings its own card: nothing to install and nothing to configure. Edit a dashboard, **Add card**,
 search for **BoxBlip**. It lists your parcels, the ones that need you first (out for delivery, to pick up, problems),
 each with a progress bar, the carrier, the last place and the expected day or the last day for pickup. A tap on a
-row opens the parcel's details. It follows your theme, light or dark, and your language.
+row opens the parcel's shipment details, the button to the carrier's page and the history right below it (another tap
+closes them). It follows your theme, light or dark, and your language.
 
 ```yaml
 type: custom:boxblip-card
@@ -194,7 +195,8 @@ the four steps (prepared, on the way, out for delivery, delivered), the tracking
 expected delivery with the carrier's time window when there is one ("Monday 21 December, 13:30 – 15:30", "Estimate
 provided by the carrier"), the last day at a pickup point, the store, the shipment details the carrier gives (sender
 reference, sender, contents, weight…), a button to the carrier's tracking page and the history of every scan. With
-several parcels, a row of chips tinted in each carrier's colour picks the one to show. Search for **BoxBlip parcel**
+several parcels, a row of chips tinted in each carrier's colour picks the one to show. The header and the expected
+delivery are always in view; the details, the button and the history open with **Details**. Search for **BoxBlip parcel**
 in **Add card**. It follows your theme, light or dark, and your language.
 
 ```yaml
@@ -206,6 +208,7 @@ type: custom:boxblip-parcel-card
 | `entity` | none | One parcel (its status sensor, for example `sensor.boxblip_shoes`). Without it, every parcel with the chips to pick one. |
 | `filter` | `all` | `all`, `incoming` or `outgoing`. |
 | `show_delivered` | `false` | Also offer delivered, returned and expired parcels. |
+| `show_details` | `false` | Keep the details, the carrier's page and the history always open, without **Details**. |
 | `events` | `5` | Scans shown before **Show all**. |
 
 The history, details and store need an up-to-date BoxBlip server; with an older one the card shows the rest. A
@@ -602,7 +605,8 @@ type: custom:boxblip-card
 
 Opzioni (tutte anche nell'editor visuale): `title` (il titolo; `""` lo nasconde), `filter` (`all`, `incoming`,
 `outgoing`), `show_delivered` (mostra anche i consegnati, predefinito `true`), `max` (quanti pacchi al massimo),
-`account` (solo i pacchi di un account del negozio). Se la scheda non compare nell'elenco, ricarica una volta la
+`account` (solo i pacchi di un account del negozio). Toccando un pacco si aprono subito sotto i dettagli della
+spedizione, il pulsante per il sito del corriere e la cronologia; un altro tocco li chiude. Se la scheda non compare nell'elenco, ricarica una volta la
 pagina del browser dopo aver installato o aggiornato l'integrazione.
 
 ### La scheda del pacco
@@ -612,14 +616,16 @@ quattro passi (preparato, in viaggio, in consegna, consegnato), il numero (tocca
 con la fascia oraria del corriere quando c'è («lunedì 21 dicembre, 13:30 – 15:30», «Stima fornita dal corriere»),
 l'ultimo giorno al punto di ritiro, il negozio, i dettagli della spedizione (riferimento mittente, mittente,
 contenuto, peso…), il pulsante per il sito del corriere e la cronologia. Con più pacchi, una fila di chip colorati
-come il corriere sceglie quello da mostrare. In **Aggiungi scheda** cerca **BoxBlip parcel**.
+come il corriere sceglie quello da mostrare. L'intestazione e la consegna stimata sono sempre in vista; dettagli,
+pulsante e cronologia si aprono con **Dettagli**. In **Aggiungi scheda** cerca **BoxBlip parcel**.
 
 ```yaml
 type: custom:boxblip-parcel-card
 ```
 
 Opzioni (tutte anche nell'editor visuale): `entity` (un solo pacco, il suo sensore di stato; senza, tutti con i
-chip), `filter` (`all`, `incoming`, `outgoing`), `show_delivered` (anche i consegnati, predefinito `false`), `events`
+chip), `filter` (`all`, `incoming`, `outgoing`), `show_delivered` (anche i consegnati, predefinito `false`), `show_details` (dettagli sempre aperti,
+senza **Dettagli**, predefinito `false`), `events`
 (quanti eventi prima di **Mostra tutto**, predefinito 5). Cronologia, dettagli e negozio richiedono un server BoxBlip
 aggiornato. I corrieri si distinguono solo per colore: la scheda non disegna loghi.
 

@@ -153,3 +153,18 @@ def test_parcel_card_colours_match_the_app() -> None:
     }
     card = set(re.findall(r"\[\[([^\]]*)\], 0x(\w{6}), 0x(\w{6})\]", PARCEL_CARD))
     assert card == app
+
+
+def test_parcel_card_details_open_with_a_button() -> None:
+    """The details wait behind Details unless show_details keeps them open."""
+    assert '{ name: "show_details", selector: { boolean: {} } }' in PARCEL_CARD
+    assert "show_details: false" in PARCEL_CARD
+    assert 'el("button", "toggle")' in PARCEL_CARD
+    assert 'setAttribute("aria-expanded"' in PARCEL_CARD
+
+
+def test_card_row_opens_the_parcel_details_inline() -> None:
+    """A row of the BoxBlip card opens the parcel card's details below it."""
+    assert 'document.createElement("boxblip-parcel-card")' in CARD
+    assert "embedded: true" in CARD
+    assert "hass-more-info" in CARD  # without the parcel card, Home Assistant's dialog

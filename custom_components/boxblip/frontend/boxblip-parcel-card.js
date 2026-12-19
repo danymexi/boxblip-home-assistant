@@ -6,13 +6,14 @@
  *   filter: incoming          # all (default) | incoming | outgoing
  *   show_delivered: false     # default false: delivered, returned and expired parcels stay out
  *   events: 5                 # optional: scans shown before "Show all" (default 5)
+ *   show_details: false       # default false: the details, the carrier's page and the history open with Details
  *
  * The header in the carrier's colours with the status and the four steps, the expected
  * delivery, the shop, the shipment details, the carrier's page and the history. It reads
  * the parcels' status sensors of the BoxBlip integration, so it needs no configuration.
  * Colours only: no carrier logo is drawn.
  */
-const VERSION = "0.6.0";
+const VERSION = "0.6.1";
 
 // The four steps of the app's header (Prepared, On the way, Out for delivery, Delivered).
 const STAGE_OF = {
@@ -183,6 +184,9 @@ const TEXTS = {
     no_events: "No events yet.",
     show_all: "Show all ({n})",
     show_less: "Show less",
+    more_details: "Details",
+    less_details: "Hide details",
+    f_show_details: "Always show the details",
     sent_by_you: "Sent by you",
     carrier_unknown: "Carrier not identified yet",
     copy_number: "Copy number",
@@ -235,6 +239,9 @@ const TEXTS = {
     no_events: "Nessun evento ancora.",
     show_all: "Mostra tutto ({n})",
     show_less: "Mostra meno",
+    more_details: "Dettagli",
+    less_details: "Nascondi dettagli",
+    f_show_details: "Mostra sempre i dettagli",
     sent_by_you: "Spedito da te",
     carrier_unknown: "Corriere da identificare",
     copy_number: "Copia numero",
@@ -287,6 +294,9 @@ const TEXTS = {
     no_events: "Noch keine Ereignisse.",
     show_all: "Alle anzeigen ({n})",
     show_less: "Weniger anzeigen",
+    more_details: "Details",
+    less_details: "Details ausblenden",
+    f_show_details: "Details immer anzeigen",
     sent_by_you: "Von dir verschickt",
     carrier_unknown: "Versanddienst noch unbekannt",
     copy_number: "Nummer kopieren",
@@ -339,6 +349,9 @@ const TEXTS = {
     no_events: "Aucun événement pour l'instant.",
     show_all: "Tout afficher ({n})",
     show_less: "Afficher moins",
+    more_details: "Détails",
+    less_details: "Masquer les détails",
+    f_show_details: "Toujours afficher les détails",
     sent_by_you: "Envoyé par vous",
     carrier_unknown: "Transporteur à identifier",
     copy_number: "Copier le numéro",
@@ -391,6 +404,9 @@ const TEXTS = {
     no_events: "Aún no hay eventos.",
     show_all: "Mostrar todo ({n})",
     show_less: "Mostrar menos",
+    more_details: "Detalles",
+    less_details: "Ocultar detalles",
+    f_show_details: "Mostrar siempre los detalles",
     sent_by_you: "Enviado por ti",
     carrier_unknown: "Transportista por identificar",
     copy_number: "Copiar número",
@@ -634,6 +650,13 @@ const STYLE = `
   .more { border: 0; background: none; color: var(--primary-color); font: inherit; font-size: 0.875rem;
     font-weight: 500; cursor: pointer; padding: 6px 0 0 36px; }
   .empty { padding: 16px 4px; color: var(--secondary-text-color); }
+  .toggle { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px;
+    border: 0; border-radius: 14px; cursor: pointer; font: inherit; font-size: 0.9375rem; font-weight: 600;
+    color: var(--primary-text-color); --mdc-icon-size: 20px;
+    background: color-mix(in srgb, var(--primary-text-color) 4.5%, transparent);
+    transition: background-color 160ms ease; }
+  .toggle:hover { background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); }
+  .toggle:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
 `;
 
 class BoxBlipParcelCard extends HTMLElement {
@@ -659,6 +682,7 @@ class BoxBlipParcelCard extends HTMLElement {
           },
         },
         { name: "show_delivered", selector: { boolean: {} } },
+        { name: "show_details", selector: { boolean: {} } },
         { name: "events", selector: { number: { min: 1, max: 30, mode: "box" } } },
       ],
       computeLabel: (schema, hass) => texts(hass)[`f_${schema.name}`] || schema.name,
@@ -676,7 +700,7 @@ class BoxBlipParcelCard extends HTMLElement {
     if (config.entity !== undefined && config.entity !== "" && typeof config.entity !== "string") {
       throw new Error("entity must be a sensor of a BoxBlip parcel");
     }
-    this._config = { show_delivered: false, events: 5, ...config, filter };
+    this._config = { show_delivered: false, show_details: false, events: 5, ...config, filter };
     this._signature = null;
     if (this._hass) this._render();
   }
@@ -745,6 +769,7 @@ class BoxBlipParcelCard extends HTMLElement {
       this._config,
       this._selected,
       this._expanded,
+      this._open,
       parcels.map((p) => [p.entityId, p.state.last_updated, p.status]),
     ]);
     if (signature === this._signature) return;
@@ -755,7 +780,9 @@ class BoxBlipParcelCard extends HTMLElement {
     const oldChips = root.querySelector(".chips");
     const scroll = oldChips ? oldChips.scrollLeft : 0;
     root.replaceChildren(el("style", null, STYLE));
-    const card = el("ha-card");
+    // Inside the BoxBlip card (a row's details) it is a plain block, not a card of its own.
+    const embedded = Boolean(this._config.embedded);
+    const card = embedded ? el("div", "embedded") : el("ha-card");
     // The words break where the language allows (the steps' labels in German, for one).
     card.lang = languageOf(hass);
     root.append(card);
@@ -770,9 +797,12 @@ class BoxBlipParcelCard extends HTMLElement {
       current = parcels[0];
       this._selected = current.entityId;
       this._expanded = false;
+      this._open = false;
     }
 
-    if (parcels.length > 1) {
+    if (embedded) {
+      // Only the parcel's details: the BoxBlip card's row already shows the rest.
+    } else if (parcels.length > 1) {
       const chips = el("div", dark ? "chips dark" : "chips");
       chips.setAttribute("role", "tablist");
       chips.setAttribute("aria-label", t.parcels);
@@ -818,6 +848,7 @@ class BoxBlipParcelCard extends HTMLElement {
       if (this._selected === parcel.entityId) return;
       this._selected = parcel.entityId;
       this._expanded = false;
+      this._open = false;
       this._render();
     });
     return chip;
@@ -840,15 +871,35 @@ class BoxBlipParcelCard extends HTMLElement {
     page.style.setProperty("--bb-on-status", ON_STATUS[dark ? "dark" : "light"]);
     page.style.setProperty("--bb-pickup", colors.available_for_pickup);
 
-    page.append(this._hero(parcel, t, brand));
-    const eta = this._eta(parcel, t, language);
-    if (eta) page.append(eta);
-    const pickup = dateOf(a.pickup_until);
-    if (status === "available_for_pickup" && pickup && !a.outgoing) {
-      const box = el("div", "box pickup");
-      box.append(icon("mdi:storefront-outline"), el("span", null, fill(t.pickup_by, { d: longDay(pickup, language) })));
-      page.append(box);
+    const embedded = Boolean(this._config.embedded);
+    if (!embedded) {
+      page.append(this._hero(parcel, t, brand));
+      const eta = this._eta(parcel, t, language);
+      if (eta) page.append(eta);
+      const pickup = dateOf(a.pickup_until);
+      if (status === "available_for_pickup" && pickup && !a.outgoing) {
+        const box = el("div", "box pickup");
+        box.append(icon("mdi:storefront-outline"), el("span", null, fill(t.pickup_by, { d: longDay(pickup, language) })));
+        page.append(box);
+      }
     }
+    // The details, the carrier's page and the history wait behind Details, unless asked to stay open.
+    const always = embedded || Boolean(this._config.show_details);
+    if (!always) {
+      const toggle = el("button", "toggle");
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", String(Boolean(this._open)));
+      toggle.append(
+        el("span", null, this._open ? t.less_details : t.more_details),
+        icon(this._open ? "mdi:chevron-up" : "mdi:chevron-down")
+      );
+      toggle.addEventListener("click", () => {
+        this._open = !this._open;
+        this._render();
+      });
+      page.append(toggle);
+    }
+    if (!always && !this._open) return page;
     const info = this._details(a, t);
     if (info) page.append(info);
     if (a.tracking_url) {

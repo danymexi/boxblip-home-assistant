@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.1
+
+- **The parcel card** keeps the header and the expected delivery in view; the shipment details, the button to the
+  carrier's page and the history open with **Details**. `show_details: true` keeps them always open.
+- **The BoxBlip card**: a tap on a parcel opens its details, the carrier's page and the history right below the row;
+  another tap closes them.
+- Reload the browser page once after updating.
+
 ## 0.6.0
 
 - **The parcel card** (`custom:boxblip-parcel-card`): one parcel as the BoxBlip app shows it, the header in the
