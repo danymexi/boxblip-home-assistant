@@ -32,7 +32,19 @@ async def test_diagnostics_redacted(
         make_body(
             [
                 make_parcel(
-                    "p1", name="Scarpe", display_name="Scarpe", account="Amazon · Casa"
+                    "p1",
+                    name="Scarpe",
+                    display_name="Scarpe",
+                    account="Amazon · Casa",
+                    shop="Negozio di prova",
+                    events=[
+                        {
+                            "time": "2026-11-17T08:00:00Z",
+                            "text": "Left the hub",
+                            "location": "Roma",
+                        }
+                    ],
+                    details=[{"key": "sender_reference", "value": "ORD-0001"}],
                 )
             ],
             problems=1,
@@ -51,6 +63,10 @@ async def test_diagnostics_redacted(
         "Milano",
         "carrier.example",
         "Amazon · Casa",
+        "Negozio di prova",
+        "Left the hub",
+        "Roma",
+        "ORD-0001",
     ):
         assert secret not in dumped, secret
 

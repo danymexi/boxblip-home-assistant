@@ -328,6 +328,9 @@ class BoxBlipParcelStatusSensor(BoxBlipParcelEntity, SensorEntity):
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_translation_key = "parcel"
+    # The parcel card's data: shown live, never written to the recorder's database
+    # (it would grow with every scan).
+    _unrecorded_attributes = frozenset({"events", "details"})
     # The device's own name: "Shoes", not "Shoes Parcel".
     _attr_name = None
 
@@ -359,6 +362,8 @@ class BoxBlipParcelStatusSensor(BoxBlipParcelEntity, SensorEntity):
             "last_event_location": parcel.last_event_location,
             "eta_start": parcel.eta_start,
             "eta_end": parcel.eta_end,
+            "eta_has_time": parcel.eta_has_time,
+            "eta_source": parcel.eta_source,
             "tracking_url": parcel.tracking_url,
             "outgoing": parcel.outgoing,
             "shared": parcel.shared,
@@ -366,6 +371,9 @@ class BoxBlipParcelStatusSensor(BoxBlipParcelEntity, SensorEntity):
             "pickup_until": parcel.pickup_until,
             "added_at": parcel.added_at,
             "delivered_at": parcel.delivered_at,
+            "shop": parcel.shop,
+            "events": list(parcel.events),
+            "details": list(parcel.details),
         }
 
 

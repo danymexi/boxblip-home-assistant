@@ -73,6 +73,43 @@ def _dt(value: Any) -> datetime | None:
     return dt_util.parse_datetime(value)
 
 
+# Scans kept per parcel for the parcel card (the server sends at most 30).
+MAX_EVENTS = 30
+MAX_DETAILS = 20
+
+
+def _events(value: Any) -> tuple[dict[str, str | None], ...]:
+    """The parcel's scans, newest first, as {time, text, location}; () if absent."""
+    if not isinstance(value, list):
+        return ()
+    events = []
+    for item in value[:MAX_EVENTS]:
+        if not isinstance(item, dict) or _dt(item.get("time")) is None:
+            continue
+        events.append(
+            {
+                "time": item["time"],
+                "text": _str(item.get("text")),
+                "location": _str(item.get("location")),
+                "status": item["status"] if item.get("status") in STATUSES else None,
+            }
+        )
+    return tuple(events)
+
+
+def _details(value: Any) -> tuple[dict[str, str], ...]:
+    """The carrier's details as {key, value}; () if absent."""
+    if not isinstance(value, list):
+        return ()
+    details = []
+    for item in value[:MAX_DETAILS]:
+        if isinstance(item, dict):
+            key, text = _str(item.get("key")), _str(item.get("value"))
+            if key is not None and text is not None:
+                details.append({"key": key, "value": text})
+    return tuple(details)
+
+
 @dataclass(frozen=True, slots=True)
 class Summary:
     """Counts across the account's parcels."""
@@ -136,6 +173,14 @@ class Parcel:
     # The last day to collect a parcel waiting at a pickup point, when the carrier
     # said it. None otherwise, and from servers that do not send it.
     pickup_until: date | None = None
+    # Where the estimate comes from ("carrier", "user", "personal", "history",
+    # "late"); None for a rough one and from servers that do not send it.
+    eta_source: str | None = None
+    # For the parcel card: the scans (newest first), the carrier's details and the
+    # shop. Empty from servers that do not send them, and for a gift.
+    events: tuple[dict[str, str | None], ...] = ()
+    details: tuple[dict[str, str], ...] = ()
+    shop: str | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Parcel | None:
@@ -177,6 +222,10 @@ class Parcel:
             shared=data.get("shared") is True,
             account=_str(data.get("account")),
             pickup_until=_date(data.get("pickup_until")),
+            eta_source=_str(eta.get("source")),
+            events=_events(data.get("events")),
+            details=_details(data.get("details")),
+            shop=_str(data.get("shop")),
         )
 
 

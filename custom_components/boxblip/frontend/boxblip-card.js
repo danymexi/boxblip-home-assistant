@@ -11,7 +11,7 @@
  * It lists the parcels of the BoxBlip integration from their status sensors, so it
  * needs no configuration. A tap on a row opens that parcel's details.
  */
-const VERSION = "0.5.0";
+const VERSION = "0.6.0";
 
 const STEPS = ["info_received", "in_transit", "out_for_delivery", "delivered"];
 const STEP_OF = {

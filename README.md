@@ -126,8 +126,10 @@ tracking page (*Visit*):
 A detail entity is created only once BoxBlip has that detail for the parcel (a parcel with no estimate yet has no
 "Expected by" until one arrives). The status sensor keeps all details as attributes too: `name`, `display_name`,
 `status_text` (localised), `carrier`, `carrier_code`, `tracking_number`, `last_event`, `last_event_time`,
-`last_event_location`, `eta_start`, `eta_end`, `tracking_url`, `outgoing`, `shared`, `account`, `pickup_until`,
-`added_at`, `delivered_at`.
+`last_event_location`, `eta_start`, `eta_end`, `eta_has_time`, `eta_source`, `tracking_url`, `outgoing`, `shared`,
+`account`, `pickup_until`, `added_at`, `delivered_at`, `shop`, and for the parcel card `events` (the scans, newest
+first, at most 30) and `details` (the carrier's details as `key`/`value`). `events` and `details` are not saved in
+Home Assistant's history database, so it does not grow with every scan.
 
 ### Several accounts at one store
 
@@ -184,6 +186,30 @@ type: custom:boxblip-card
 
 All options are in the card's visual editor. The card does not appear in the list? Reload the browser page once
 after installing or updating the integration.
+
+## The parcel card
+
+A second card shows one parcel the way the BoxBlip app does: the header in the carrier's colours with the status and
+the four steps (prepared, on the way, out for delivery, delivered), the tracking number (a tap copies it), the
+expected delivery with the carrier's time window when there is one ("Monday 21 December, 13:30 – 15:30", "Estimate
+provided by the carrier"), the last day at a pickup point, the store, the shipment details the carrier gives (sender
+reference, sender, contents, weight…), a button to the carrier's tracking page and the history of every scan. With
+several parcels, a row of chips tinted in each carrier's colour picks the one to show. Search for **BoxBlip parcel**
+in **Add card**. It follows your theme, light or dark, and your language.
+
+```yaml
+type: custom:boxblip-parcel-card
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `entity` | none | One parcel (its status sensor, for example `sensor.boxblip_shoes`). Without it, every parcel with the chips to pick one. |
+| `filter` | `all` | `all`, `incoming` or `outgoing`. |
+| `show_delivered` | `false` | Also offer delivered, returned and expired parcels. |
+| `events` | `5` | Scans shown before **Show all**. |
+
+The history, details and store need an up-to-date BoxBlip server; with an older one the card shows the rest. A
+parcel in gift mode shows only its status and dates. Carriers are told apart by colour only: the card draws no logos.
 
 ### With Mushroom
 
@@ -440,12 +466,14 @@ code; if you only do step 1, the code keeps working until you disconnect it in t
 - What Home Assistant receives: for each parcel in transit or delivered in the last days, its name, tracking number,
   carrier, status, last tracking event (text, time, place), expected delivery window and carrier tracking link and,
   with several accounts at one store, the name of the account the parcel came from; for a parcel waiting at a
-  pickup point, its last day there when the carrier said it. Never addresses, where a parcel waits, pickup or
-  delivery codes, or other data from connected stores.
+  pickup point, its last day there when the carrier said it; for the parcel card, the parcel's scans (text, time,
+  place), the store it comes from and a few shipment details (sender reference, sender town, contents, service,
+  pieces, weight, volume, arrival depot, import duties). Never addresses or your own town, where a parcel waits,
+  pickup or delivery codes, or other data from connected stores.
 - Home Assistant reads the list every 5 minutes (and on push, when enabled). The server only answers "nothing
   changed" when that is the case.
-- Diagnostics downloads hide the code, webhook id, parcel names, tracking numbers, event texts and places, links and
-  account names.
+- Diagnostics downloads hide the code, webhook id, parcel names, tracking numbers, event texts and places, links,
+  account names, stores, scans and shipment details.
 
 ## Other platforms
 
@@ -576,6 +604,24 @@ Opzioni (tutte anche nell'editor visuale): `title` (il titolo; `""` lo nasconde)
 `outgoing`), `show_delivered` (mostra anche i consegnati, predefinito `true`), `max` (quanti pacchi al massimo),
 `account` (solo i pacchi di un account del negozio). Se la scheda non compare nell'elenco, ricarica una volta la
 pagina del browser dopo aver installato o aggiornato l'integrazione.
+
+### La scheda del pacco
+
+Una seconda scheda mostra un pacco come l'app BoxBlip: l'intestazione nei colori del corriere con lo stato e i
+quattro passi (preparato, in viaggio, in consegna, consegnato), il numero (toccandolo si copia), la consegna stimata
+con la fascia oraria del corriere quando c'è («lunedì 21 dicembre, 13:30 – 15:30», «Stima fornita dal corriere»),
+l'ultimo giorno al punto di ritiro, il negozio, i dettagli della spedizione (riferimento mittente, mittente,
+contenuto, peso…), il pulsante per il sito del corriere e la cronologia. Con più pacchi, una fila di chip colorati
+come il corriere sceglie quello da mostrare. In **Aggiungi scheda** cerca **BoxBlip parcel**.
+
+```yaml
+type: custom:boxblip-parcel-card
+```
+
+Opzioni (tutte anche nell'editor visuale): `entity` (un solo pacco, il suo sensore di stato; senza, tutti con i
+chip), `filter` (`all`, `incoming`, `outgoing`), `show_delivered` (anche i consegnati, predefinito `false`), `events`
+(quanti eventi prima di **Mostra tutto**, predefinito 5). Cronologia, dettagli e negozio richiedono un server BoxBlip
+aggiornato. I corrieri si distinguono solo per colore: la scheda non disegna loghi.
 
 Se usi già [Mushroom](https://github.com/piitaya/lovelace-mushroom), [`dashboards/mushroom.yaml`](dashboards/mushroom.yaml)
 mostra i pacchi in viaggio come schede Mushroom (servono Mushroom e auto-entities, entrambi da HACS): aggiungi una

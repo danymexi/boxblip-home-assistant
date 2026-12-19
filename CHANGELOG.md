@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+- **The parcel card** (`custom:boxblip-parcel-card`): one parcel as the BoxBlip app shows it, the header in the
+  carrier's colours with the status and the four steps, the expected delivery with the carrier's time window, the
+  last day at a pickup point, the store, the shipment details, a button to the carrier's page and the history of
+  every scan. With several parcels, chips tinted in each carrier's colour pick the one to show. Visual editor, your
+  theme and language, nothing to install. Reload the browser page once after updating.
+- The parcel's status sensor has new attributes: `shop`, `eta_has_time`, `eta_source` and, for the card, `events`
+  (the scans, newest first) and `details` (the carrier's details). `events` and `details` are not saved in the
+  history database. They need an up-to-date BoxBlip server; with an older one they are empty.
+- Diagnostics also hide stores, scans and details.
+- Existing entities, ids, events and automations are unchanged.
+
 ## 0.5.0
 
 - **The BoxBlip card** (`custom:boxblip-card`): your parcels on a dashboard with a progress bar, the carrier, the

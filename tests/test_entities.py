@@ -93,6 +93,87 @@ async def test_parcel_sensor(
     assert account.name == "BoxBlip"
 
 
+async def test_parcel_card_attributes(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    mock_config_entry: MockConfigEntry,
+) -> None:
+    """The parcel card's data: scans, details, shop and the estimate's source.
+
+    Scans and details are live attributes only, kept out of the recorder.
+    An older server without them leaves them empty.
+    """
+    events = [
+        {
+            "time": "2026-11-18T08:00:00Z",
+            "text": "Arrived at depot",
+            "location": None,
+            "status": "in_transit",
+        },
+        {"time": "2026-11-17T08:00:00Z", "text": "Left the hub", "location": "Roma"},
+        {"time": "not a date", "text": "dropped"},
+        "dropped",
+    ]
+    mock_parcels(
+        aioclient_mock,
+        make_body(
+            [
+                make_parcel(
+                    "p1",
+                    eta={
+                        "start": "2026-11-19T12:30:00Z",
+                        "end": "2026-11-19T14:30:00Z",
+                        "has_time": True,
+                        "source": "carrier",
+                    },
+                    events=events,
+                    details=[
+                        {"key": "goods", "value": "Shoes"},
+                        {"key": "weight_kg", "value": None},
+                    ],
+                    shop="Test shop",
+                ),
+                make_parcel("p2"),
+            ]
+        ),
+    )
+    await setup_entry(hass, mock_config_entry)
+
+    attrs = hass.states.get("sensor.boxblip_name_p1").attributes
+    assert attrs["events"] == [
+        {
+            "time": "2026-11-18T08:00:00Z",
+            "text": "Arrived at depot",
+            "location": None,
+            "status": "in_transit",
+        },
+        {
+            "time": "2026-11-17T08:00:00Z",
+            "text": "Left the hub",
+            "location": "Roma",
+            "status": None,
+        },
+    ]
+    assert attrs["details"] == [{"key": "goods", "value": "Shoes"}]
+    assert attrs["shop"] == "Test shop"
+    assert attrs["eta_source"] == "carrier"
+    assert attrs["eta_has_time"] is True
+
+    old = hass.states.get("sensor.boxblip_name_p2").attributes
+    assert (old["events"], old["details"], old["shop"], old["eta_source"]) == (
+        [],
+        [],
+        None,
+        None,
+    )
+
+    from custom_components.boxblip.sensor import (  # noqa: PLC0415
+        BoxBlipParcelStatusSensor,
+    )
+
+    assert {"events", "details"} <= BoxBlipParcelStatusSensor._unrecorded_attributes
+
+
 async def test_parcel_lifecycle(
     hass: HomeAssistant,
     aioclient_mock: AiohttpClientMocker,

@@ -39,7 +39,8 @@ GET /v1/ha/parcels?lang=en&delivered_days=3&tz=Europe/Rome
       "status_text": "Out for delivery",
       "active": true,
       "last_event": {"time": "2026-12-18T08:00:00Z", "text": "Out for delivery", "location": "Milano"},
-      "eta": {"start": "2026-12-18T09:00:00Z", "end": "2026-12-18T11:00:00Z", "has_time": true},
+      "eta": {"start": "2026-12-18T09:00:00Z", "end": "2026-12-18T11:00:00Z", "has_time": true,
+              "source": "carrier"},
       "added_at": "2026-12-15T10:00:00Z",
       "updated_at": "2026-12-18T08:00:00Z",
       "delivered_at": null,
@@ -47,7 +48,13 @@ GET /v1/ha/parcels?lang=en&delivered_days=3&tz=Europe/Rome
       "outgoing": false,
       "archived": false,
       "shared": false,
-      "account": null
+      "account": null,
+      "shop": "Example Shop",
+      "events": [
+        {"time": "2026-12-18T08:00:00Z", "text": "Out for delivery", "location": "Milano",
+         "status": "out_for_delivery"}
+      ],
+      "details": [{"key": "goods", "value": "Shoes"}, {"key": "weight_kg", "value": "1,2"}]
     }
   ],
   "summary": {"on_the_way": 1, "out_for_delivery": 1, "to_pick_up": 0, "delivered_today": 0, "problems": 0},
@@ -63,6 +70,13 @@ GET /v1/ha/parcels?lang=en&delivered_days=3&tz=Europe/Rome
   or only days.
 - `account` is the store account a parcel came from (`Amazon · Home`), only when the app has several accounts at
   the same store.
+- `eta.source` says where the estimate comes from: `carrier` (the carrier's own), `user` (set by hand in the app),
+  `personal` or `history` (from past deliveries), `late` (later than usual) or `null` (a rough estimate).
+- `events` are the scans, newest first, at most 30, as `last_event` plus their `status` (`null` if unknown).
+  `details` are what the carrier says about the shipment, as `key`/`value`: `sender_reference`, `sender_city`,
+  `goods`, `service`, `pieces`, `weight_kg`, `volume_m3`, `arrival_branch`, `import_charges`, `dpd_parcel_number`
+  (more keys may come). `shop` is the shop the parcel comes from, or `null`. All three are empty for a gift, and
+  the webhook leaves `events` and `details` out.
 - `pickup_until` (`"2026-12-20"`) and `shipment_group` appear only on the parcels they apply to: the last day at
   a pickup point when the carrier said it, and an id shared by the parcels of one combined shipment.
 - More fields may be added. Ignore the ones you do not know.
