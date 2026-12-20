@@ -311,3 +311,29 @@ def test_parsing_is_defensive() -> None:
     assert parcel.carrier_name is None
     assert response.summary == Summary()
     assert response.delivered_days is None
+
+
+@pytest.mark.parametrize(
+    ("sent", "kept"),
+    [
+        ("https://carrier.example/track/p1", "https://carrier.example/track/p1"),
+        ("http://carrier.example/track/p1", "http://carrier.example/track/p1"),
+        ("HTTPS://carrier.example/track/p1", "HTTPS://carrier.example/track/p1"),
+        ("javascript:alert(1)", None),
+        ("data:text/html,x", None),
+        ("file:///etc/hosts", None),
+        ("//carrier.example/track/p1", None),
+        ("carrier.example/track/p1", None),
+        (" https://carrier.example/", None),
+        ("", None),
+        (None, None),
+        (5, None),
+    ],
+)
+def test_tracking_url_is_a_web_address_or_nothing(
+    sent: object, kept: str | None
+) -> None:
+    """Only an http(s) link reaches the entities, the calendar and the cards."""
+    parcel = Parcel.from_dict({"id": "x", "tracking_url": sent})
+    assert parcel is not None
+    assert parcel.tracking_url == kept

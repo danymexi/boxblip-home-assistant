@@ -12,7 +12,7 @@
  * needs no configuration. A tap on a row shows that parcel's details and history below it
  * (the parcel card's, which comes with the integration); another tap closes them.
  */
-const VERSION = "0.6.1";
+const VERSION = "0.6.2";
 
 const STEPS = ["info_received", "in_transit", "out_for_delivery", "delivered"];
 const STEP_OF = {

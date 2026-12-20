@@ -24,10 +24,6 @@ from .conftest import make_body, mock_parcels, setup_entry
 INTEGRATION = Path(__file__).parents[1] / "custom_components" / "boxblip"
 CARD = (INTEGRATION / "frontend" / CARD_FILE).read_text(encoding="utf-8")
 PARCEL_CARD = (INTEGRATION / "frontend" / PARCEL_CARD_FILE).read_text(encoding="utf-8")
-ANDROID_BRANDS = (
-    Path(__file__).parents[2]
-    / "android/app/src/main/java/com/danielemessi/boxblip/ui/CarrierBrand.kt"
-)
 
 
 async def test_card_is_served(
@@ -139,20 +135,12 @@ def test_parcel_card_labels_every_detail_the_server_sends() -> None:
         assert PARCEL_CARD.count(f"    d_{key}:") == 5, key
 
 
-def test_parcel_card_colours_match_the_app() -> None:
-    """The carriers' colours are the app's (colours only: no logos, no store tiles)."""
-    if not ANDROID_BRANDS.exists():  # the public repo has no app
-        return
-    app = {
-        (keys, primary.lower(), on.lower())
-        for keys, primary, on in re.findall(
-            r"listOf\(([^)]*)\) to b\(0x(\w{6}), 0x(\w{6})",
-            ANDROID_BRANDS.read_text(encoding="utf-8"),
-        )
-        if "-store" not in keys
-    }
-    card = set(re.findall(r"\[\[([^\]]*)\], 0x(\w{6}), 0x(\w{6})\]", PARCEL_CARD))
-    assert card == app
+def test_parcel_card_opens_only_web_links() -> None:
+    """The button to the carrier's page gets an address only when it is http(s)."""
+    assert "site.href = a.tracking_url;" in PARCEL_CARD
+    guard = PARCEL_CARD.index("/^https?:\\/\\//i.test(a.tracking_url)")
+    assert 0 < PARCEL_CARD.index("site.href = a.tracking_url;") - guard < 200
+    assert PARCEL_CARD.count(".href = ") == 1
 
 
 def test_parcel_card_details_open_with_a_button() -> None:

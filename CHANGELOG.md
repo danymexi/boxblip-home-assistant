@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.2
+
+- The button to the carrier's page, the device's link, and the calendar and to-do entries open web addresses only
+  (`http` or `https`); anything else the server might send is ignored.
+- A push call with a malformed signature is refused cleanly.
+- Diagnostics show only a fixed list of parcel fields (status, carrier, dates and a few flags) and hide everything
+  else, also fields added by a newer server; they can be downloaded for an entry that failed to load.
+- Reload the browser page once after updating.
+
 ## 0.6.1
 
 - **The parcel card** keeps the header and the expected delivery in view; the shipment details, the button to the

@@ -71,7 +71,8 @@ GET /v1/ha/parcels?lang=en&delivered_days=3&tz=Europe/Rome
 - `account` is the store account a parcel came from (`Amazon · Home`), only when the app has several accounts at
   the same store.
 - `eta.source` says where the estimate comes from: `carrier` (the carrier's own), `user` (set by hand in the app),
-  `personal` or `history` (from past deliveries), `late` (later than usual) or `null` (a rough estimate).
+  `personal`, `zone` or `history` (from past deliveries: the person's own, those to their postcode area,
+  everybody's), `late` (later than usual) or `null` (a rough estimate).
 - `events` are the scans, newest first, at most 30, as `last_event` plus their `status` (`null` if unknown).
   `details` are what the carrier says about the shipment, as `key`/`value`: `sender_reference`, `sender_city`,
   `goods`, `service`, `pieces`, `weight_kg`, `volume_m3`, `arrival_branch`, `import_charges`, `dpd_parcel_number`

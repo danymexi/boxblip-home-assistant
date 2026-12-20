@@ -53,6 +53,10 @@ def test_verify_signature() -> None:
     assert not verify_signature(key, "abc", good, body, now=now)
     assert not verify_signature(key, str(now), None, body, now=now)
     assert not verify_signature(key, str(now), good.removeprefix("sha256="), body)
+    # Not ASCII: no match, and no error either.
+    assert not verify_signature(key, str(now), "sha256=é" + good[8:], body, now=now)
+    assert not verify_signature(key, str(now), "sha256=\udc80\ud800", body, now=now)
+    assert not verify_signature(key, "١٢٣", good, body, now=now)
 
 
 @pytest.fixture

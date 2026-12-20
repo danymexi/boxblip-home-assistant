@@ -53,6 +53,14 @@ def _str(value: Any) -> str | None:
     return value if isinstance(value, str) and value else None
 
 
+def _web_url(value: Any) -> str | None:
+    """A link people can open in a browser: http(s) only, anything else is dropped."""
+    url = _str(value)
+    if url is None or not url.lower().startswith(("https://", "http://")):
+        return None
+    return url
+
+
 def _dict(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
@@ -173,8 +181,8 @@ class Parcel:
     # The last day to collect a parcel waiting at a pickup point, when the carrier
     # said it. None otherwise, and from servers that do not send it.
     pickup_until: date | None = None
-    # Where the estimate comes from ("carrier", "user", "personal", "history",
-    # "late"); None for a rough one and from servers that do not send it.
+    # Where the estimate comes from ("carrier", "user", "personal", "zone",
+    # "history", "late"); None for a rough one and from servers that do not send it.
     eta_source: str | None = None
     # For the parcel card: the scans (newest first), the carrier's details and the
     # shop. Empty from servers that do not send them, and for a gift.
@@ -216,7 +224,7 @@ class Parcel:
             added_at=_dt(data.get("added_at")),
             updated_at=_dt(data.get("updated_at")),
             delivered_at=_dt(data.get("delivered_at")),
-            tracking_url=_str(data.get("tracking_url")),
+            tracking_url=_web_url(data.get("tracking_url")),
             outgoing=data.get("outgoing") is True,
             archived=data.get("archived") is True,
             shared=data.get("shared") is True,

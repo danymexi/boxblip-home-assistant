@@ -13,7 +13,7 @@
  * the parcels' status sensors of the BoxBlip integration, so it needs no configuration.
  * Colours only: no carrier logo is drawn.
  */
-const VERSION = "0.6.1";
+const VERSION = "0.6.2";
 
 // The four steps of the app's header (Prepared, On the way, Out for delivery, Delivered).
 const STAGE_OF = {
@@ -57,7 +57,7 @@ const STATUS_ICONS = {
 };
 const FINISHED = new Set(["delivered", "returned", "expired"]);
 
-// The app's status colours (android ui/Theme.kt): light and dark.
+// The status colours as in the app: light and dark.
 const STATUS_COLORS = {
   light: {
     pending: "#636366",
@@ -84,7 +84,7 @@ const STATUS_COLORS = {
 };
 const ON_STATUS = { light: "#FFFFFF", dark: "#111114" };
 
-// Carriers' colours as in the app (android ui/CarrierBrand.kt): [keys, colour, ink].
+// Carriers' colours as in the app: [keys, colour, ink].
 // The first key contained in the carrier's code or name wins.
 const BRANDS = [
   [["la-poste", "laposte", "colissimo"], 0xffcd00, 0x003da5],
@@ -902,7 +902,8 @@ class BoxBlipParcelCard extends HTMLElement {
     if (!always && !this._open) return page;
     const info = this._details(a, t);
     if (info) page.append(info);
-    if (a.tracking_url) {
+    // Only a web address becomes a link (never javascript: or another scheme).
+    if (typeof a.tracking_url === "string" && /^https?:\/\//i.test(a.tracking_url)) {
       const site = el("a", "site");
       site.href = a.tracking_url;
       site.target = "_blank";
@@ -997,6 +998,7 @@ class BoxBlipParcelCard extends HTMLElement {
       carrier: t.eta_carrier,
       user: t.eta_user,
       personal: t.eta_history,
+      zone: t.eta_history,
       history: t.eta_history,
       late: t.eta_late,
     };

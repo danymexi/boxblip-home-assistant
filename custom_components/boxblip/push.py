@@ -59,7 +59,10 @@ def verify_signature(
     if abs(current - sent) > WEBHOOK_MAX_SKEW:
         return False
     expected = hmac.new(key, f"{sent}.".encode() + body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, signature.removeprefix("sha256="))
+    # Compared as bytes: with text, a signature holding a non-ASCII character raises
+    # instead of simply not matching.
+    given = signature.removeprefix("sha256=").encode("utf-8", "surrogatepass")
+    return hmac.compare_digest(expected.encode(), given)
 
 
 class BoxBlipPush:
