@@ -27,7 +27,7 @@ Step-by-step guide on the BoxBlip website: <https://boxblip.daniele-messi.com/ho
 ## Requirements
 
 - Home Assistant 2026.3 or newer (tested with 2026.10).
-- The BoxBlip app with notifications enabled (that is how the server knows your parcels).
+- The BoxBlip app, for [iPhone and iPad](https://apps.apple.com/app/id6831047758) or for [Android](https://play.google.com/store/apps/details?id=com.danielemessi.boxblip), with notifications enabled (that is how the server knows your parcels).
 
 ## Installation
 
@@ -63,7 +63,7 @@ To update, replace the folder with the one from the new release and restart.
 
 ## Setup
 
-1. In the BoxBlip app open **Stores and email › Home Assistant** and tap **Connect Home Assistant**. Copy the code (it starts
+1. In the BoxBlip app open **Settings › Connections › Home Assistant** and tap **Connect Home Assistant**. Copy the code (it starts
    with `bbha_`). It is shown only once; you can also scan it as a QR code from another device.
 2. In Home Assistant go to **Settings › Devices & services › Add integration** and search for **BoxBlip**.
 3. Paste the code. Leave *Server address* as it is unless you run your own BoxBlip server.
@@ -456,7 +456,7 @@ entities:
 ## Disconnecting
 
 1. In Home Assistant: **Settings › Devices & services › BoxBlip › ⋮ › Delete**.
-2. In the app: **Stores and email › Home Assistant › Disconnect Home Assistant**. The code stops working immediately.
+2. In the app: **Settings › Connections › Home Assistant › Disconnect Home Assistant**. The code stops working immediately.
 
 **Delete my data** in the app also disconnects Home Assistant. If you only do step 2, Home Assistant asks for a new
 code; if you only do step 1, the code keeps working until you disconnect it in the app.
@@ -547,7 +547,7 @@ copia la cartella `custom_components/boxblip` in `<config>/custom_components/` e
 
 ### Configurazione
 
-1. Nell'app BoxBlip apri **Negozi ed email › Home Assistant** e tocca **Collega Home Assistant**. Copia il codice
+1. Nell'app BoxBlip apri **Impostazioni › Collegamenti › Home Assistant** e tocca **Collega Home Assistant**. Copia il codice
    (inizia con `bbha_`): viene mostrato una sola volta, ma puoi anche leggerlo come QR da un altro dispositivo.
 2. In Home Assistant vai in **Impostazioni › Dispositivi e servizi › Aggiungi integrazione** e cerca **BoxBlip**.
 3. Incolla il codice. Lascia l'indirizzo del server com'è, a meno che tu non usi un tuo server.
@@ -681,7 +681,7 @@ avviene subito. Ogni chiamata è firmata e verificata; senza indirizzo pubblico 
 ### Scollegare
 
 1. In Home Assistant: **Impostazioni › Dispositivi e servizi › BoxBlip › ⋮ › Elimina**.
-2. Nell'app: **Negozi ed email › Home Assistant › Scollega Home Assistant**: il codice smette subito di funzionare.
+2. Nell'app: **Impostazioni › Collegamenti › Home Assistant › Scollega Home Assistant**: il codice smette subito di funzionare.
 
 Anche **Cancella i miei dati** nell'app scollega Home Assistant.
 
